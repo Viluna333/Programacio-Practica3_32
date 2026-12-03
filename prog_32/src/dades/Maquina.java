@@ -1,5 +1,5 @@
 public class  Maquina{
-
+    
 
     private final String codi;
     private String model;

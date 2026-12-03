@@ -13,7 +13,16 @@ public class ImpressoraFilament extends Maquina{
     private double alcadaMax;   
     private double diametre;        //totes les mesures en mm
 
-    
+    /**
+     * 
+     * @param codi codi de maquina
+     * @param model model de la maquina
+     * @param laboratori laboratori on es troba la maquina
+     * @param ampladaMax amplada maxima 
+     * @param profunditatMax profunditat maxima
+     * @param alcadaMax alcada maxima
+     * @param diametre diametre de la peca
+     */
     public ImpressoraFilament(String codi ,String model,String laboratori, double ampladaMax, double profunditatMax, double alcadaMax, double diametre){
         super(codi, model, laboratori);
 
@@ -28,14 +37,35 @@ public class ImpressoraFilament extends Maquina{
     public double getalcadaMax(){return this.alcadaMax;}
     public double getdiametre(){return this.diametre;}
 
+    /**    
+     * toString() de ImpressoraFilament que mostra el contingut de la maquina especifica i els general
+     * 
+     */
     @Override
     public String toString(){
         return super.toString() 
         + "Amplada Maxima: " + ampladaMax + "mm "
-        + "Profunditat Maxima" 
+        + "Profunditat Maxima: " + profunditatMax + "mm "
+        + "Alcada Maxima: " + alcadaMax + "mm "
+        + "Diametre: " + diametre + "mm.";
     }
 
-
+    /**
+     * calcula el cost en euros de ImpressoraFilament calculan amb hores de us i els grams de filament.
+     * Mirar limit d'hores
+     * 
+     * 
+     * @param hores tems d'us 
+     * @param g_filament grams de filament utilitzats
+     * @return cost en euros de l'us de l'impresora de filament
+     */
+    public double CalculaCostImpressoraFilament(double hores, double g_filament){
+        double cost = -1;
+        if(hores <= MAX_HORES){
+            cost = hores * PREU_HORA + g_filament * PREU_G_FILAMENT;
+        }
+        return cost;
+    }
 
 
 }
