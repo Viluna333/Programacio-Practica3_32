@@ -3,8 +3,8 @@ package dades;
 public class Estudiant extends Usuari{
     private String ensenyament;
     private int anyInici;
-    private static double DESCOMPTE = 0.50;
-    private static int LIMIT_TREBALLS = 2;
+    private static final double DESCOMPTE = 0.50;
+    private static final int LIMIT_TREBALLS = 2;
 
     /**
      * Constructor d'Estudiant.
