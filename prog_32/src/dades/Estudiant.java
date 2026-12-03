@@ -10,6 +10,6 @@ public class Estudiant extends Usuari{
         this.anyInici = anyInici;
     }
 
-    
+
 
 }
