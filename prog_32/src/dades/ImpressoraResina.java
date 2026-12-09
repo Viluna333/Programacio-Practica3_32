@@ -21,7 +21,9 @@ public class ImpressoraResina extends Maquina{
      */
     public ImpressoraResina(String codi ,String model,String laboratori, double capacitat_tanc_ml, double resolucio_micres){
         super(codi, model, laboratori);
-
+        if(capacitat_tanc_ml <= 0 || resolucio_micres <= 0){
+            throw new IllegalArgumentException("Valor d'arguments erronis" + capacitat_tanc_ml + resolucio_micres);
+        }
         this.capacitat_tanc_ml = capacitat_tanc_ml;
         this.resolucio_micres = resolucio_micres;
     }
@@ -41,13 +43,23 @@ public class ImpressoraResina extends Maquina{
     }
 
     /**
+     * Format per al fitxer de text separat per ';'
+     * 
+     */
+    @Override
+    public String aFormatFitxer() {
+        return "Resina;" + getCodi() + ";" + getModel() + ";" + getLaboratori() + ";"
+         + this.capacitat_tanc_ml + ";" + this.resolucio_micres;
+    }
+
+    /**
      * Calcularem el cost tenin en compte la resina utilitzada i les hores. Tambe comprovant els limits.
      * 
      * @param ml_resina ml de resina usades
      * @param hores temps d'us en hores
      * @return cost total de treball amb impresora de resina
      */
-    public double CalculaCostImpressoraResina(double ml_resina, double hores){
+    public double CalculaCost(double hores, double ml_resina){
         double cost = -1;
 
         if(hores <= MAX_HORES && ml_resina <= this.capacitat_tanc_ml){

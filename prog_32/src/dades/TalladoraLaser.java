@@ -20,7 +20,10 @@ public class TalladoraLaser extends Maquina{
      */
     public TalladoraLaser(String codi ,String model,String laboratori, double potencia_W, double amplada_treball, double profunditat_treball){
         super(codi, model, laboratori);
-
+        if (potencia_W <= 0 || amplada_treball <= 0 || profunditat_treball <= 0) {
+        
+            throw new IllegalArgumentException("Valor d'arguments erronis" + potencia_W + amplada_treball + profunditat_treball);
+        }
         this.potencia_W = potencia_W;
         this.amplada_treball = amplada_treball; 
         this.profunditat_treball = profunditat_treball;
@@ -41,6 +44,15 @@ public class TalladoraLaser extends Maquina{
         + "Amplada de treball: " + amplada_treball + "mm "
         + "Profunditat de treball: " + profunditat_treball + "mm.";
     }
+    /**
+     * Format per al fitxer de text separat per ';'
+     * 
+     */
+    @Override
+    public String aFormatFitxer() {
+        return "Laser;" + getCodi() + ";" + getModel() + ";" + getLaboratori() + ";"
+         + this.potencia_W + ";" + this.amplada_treball + ";" + this.profunditat_treball;
+    }
     
     /**
      * Calcula el cost en euros de la operacio amb la maquina
@@ -48,7 +60,7 @@ public class TalladoraLaser extends Maquina{
      * @param hores hores totals d'us de la talladora laser
      * @return cost total de us maquina
      */
-    public double calculaCostTalladoraLaser(double hores){
+    public double calculaCost(double hores){
         double cost = -1.0;
 
         if(hores <= MAX_HORES){

@@ -1,16 +1,52 @@
-public class  Maquina{
+package dades;
+
+public abstract class  Maquina{
     
 
     private final String codi;
     private String model;
     private String laboratori;
 
+    /**
+     * Constructor de Maquina
+     * 
+     * 
+     * @param codi codi identificador de la maquina
+     * @param model model de la maquina
+     * @param laboratori laboratori on es troba la maquina
+     */
+    public Maquina(String codi, String model, String laboratori) {
+        this.codi = codi;
+        this.model = model;
+        this.laboratori = laboratori;
+    }
 
+    //getters dels elements de Maquina
+    public String getCodi() {return codi;}
+    public String getModel() {return model;}
+    public String getLaboratori() {return laboratori;}
 
 
     @Override 
     public String toString(){
         return "Codi: " + codi + ", Model: " + model + ", Laboratori: " + laboratori;
     }
+
+    /**
+     * Metode abstracte per calcular el cost total depenent de el tipus de maquina
+     * 
+     * @param hores quantitat de hores d'us a calcular
+     * @param quantitatMaterial quantitat de materiat requerit per la impresio
+     * @return retorna un double amb el preu en euros
+     */
+    public abstract double CalculaCost(double hores, double quantitatMaterial);
+
+
+    /**
+     * Metode abstracte per ficar en format les dades d'una maquina
+     * 
+     * @return retorna un String amb el format per carregar en un document
+     */
+    public abstract String aFormatFitxer();
 
 }

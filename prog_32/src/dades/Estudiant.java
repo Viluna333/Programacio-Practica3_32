@@ -20,9 +20,6 @@ public class Estudiant extends Usuari{
         this.anyInici = anyInici;
     }
 
-<<<<<<< HEAD
-
-=======
     /**
      * Els estudiants poden tenir com a màxim 2 treballs pendents o en curs.
      */
@@ -56,6 +53,5 @@ public class Estudiant extends Usuari{
         return text;
     }
     
->>>>>>> origin/Arnau
 
 }

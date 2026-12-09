@@ -23,8 +23,12 @@ public class ImpressoraFilament extends Maquina{
      * @param alcadaMax alcada maxima
      * @param diametre diametre de la peca
      */
-    public ImpressoraFilament(String codi ,String model,String laboratori, double ampladaMax, double profunditatMax, double alcadaMax, double diametre){
+    public ImpressoraFilament(String codi , String model, String laboratori, double ampladaMax, double profunditatMax, double alcadaMax, double diametre){
         super(codi, model, laboratori);
+
+        if (ampladaMax <= 0 || profunditatMax <= 0 || alcadaMax <= 0 || diametre <= 0) {
+            throw new IllegalArgumentException("Valor d'arguments erronis" + potencia_W + amplada_treball + profunditat_treball);
+        }
 
         this.ampladaMax = ampladaMax;
         this.profunditatMax = profunditatMax;
@@ -49,6 +53,16 @@ public class ImpressoraFilament extends Maquina{
         + "Alcada Maxima: " + alcadaMax + "mm "
         + "Diametre: " + diametre + "mm.";
     }
+    /**
+     * Format per al fitxer de text separat per ';'
+     * 
+     */
+    @Override
+    public String aFormatFitxer() {
+        return "Filament;" + getCodi() + ";" + getModel() + ";" + getLaboratori() + ";"
+         + this.ampladaMax + ";" + this.profunditatMax + ";" + this.alcadaMax + ";" + this.diametre;
+
+    }
 
     /**
      * calcula el cost en euros de ImpressoraFilament calculan amb hores de us i els grams de filament.
@@ -59,7 +73,7 @@ public class ImpressoraFilament extends Maquina{
      * @param g_filament grams de filament utilitzats
      * @return cost en euros de l'us de l'impresora de filament
      */
-    public double CalculaCostImpressoraFilament(double hores, double g_filament){
+    public double CalculaCost(double hores, double g_filament){
         double cost = -1;
         if(hores <= MAX_HORES){
             cost = hores * PREU_HORA + g_filament * PREU_G_FILAMENT;
