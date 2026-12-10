@@ -81,6 +81,11 @@ public class LlistaUsuaris{
         return exit;
     }
 
+    public LlistaUsuaris(int capacitat) {
+        this.usuaris = new Usuari[capacitat];
+        this.numUsuaris = 0;
+    }
+
     /**
      * Llegeix les dades del fitxer de text i inicialitza la llista d'usuaris a memòria.
      * @param nomFitxer Camí o nom del fitxer (ex: "fitxers/usuaris.txt").
@@ -130,6 +135,50 @@ public class LlistaUsuaris{
 
         return exit;
     }
-
     
+    /**
+     * Retorna un array amb els usuaris d'un tipus concret (ESTUDIANT, INVESTIGADOR o EMPRESA).
+     * @param tipus Cadena que indica el tipus d'usuari a filtrar.
+     * @return Array d'objectes Usuari del tipus demanat.
+     */
+    public Usuari[] obtenirUsuarisPerTipus(String tipus) {
+        int comptador = 0;
+
+        for (int i = 0; i < numUsuaris; i++) {
+            if (compleixTipus(usuaris[i], tipus)) {
+                comptador++;
+            }
+        }
+
+        Usuari[] resultat = new Usuari[comptador];
+        int index = 0;
+        for (int i = 0; i < numUsuaris; i++) {
+            if (compleixTipus(usuaris[i], tipus)) {
+                resultat[index] = usuaris[i];
+                index++;
+            }
+        }
+
+        return resultat;
+    }
+
+    /**
+     * Mètode auxiliar privat per comprovar la classe d'una instància d'Usuari.
+     */
+    private boolean compleixTipus(Usuari u, String tipus) {
+        boolean coincideix = false;
+
+        if (tipus.equalsIgnoreCase("ESTUDIANT") && u instanceof Estudiant) {
+            coincideix = true;
+        } else if (tipus.equalsIgnoreCase("INVESTIGADOR") && u instanceof Investigador) {
+            coincideix = true;
+        } else if (tipus.equalsIgnoreCase("EMPRESA") && u instanceof Empresa) {
+            coincideix = true;
+        }
+
+        return coincideix;
+    }
+
+
+
 }
