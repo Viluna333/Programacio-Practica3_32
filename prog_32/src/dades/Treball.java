@@ -7,7 +7,7 @@ public class Treball {
     private String codi;
     private Maquina maquina;
     private Usuari usuari;
-    private String material;
+    private String material;/* Innecesari */
     private LocalDateTime dataSolicitud;
     private double duradaHores;
     private double quantitatMaterial;
@@ -20,6 +20,7 @@ public class Treball {
         {
             this.codi = codi;
             this.maquina = maquina;
+            this.usuari = usuari;
             this.material = material;
             this.dataSolicitud = dataSolicitud;
             this.duradaHores = duradaHores;
@@ -53,7 +54,7 @@ public class Treball {
     public String getEstat(){
         return estat;
     }
-    private LocalDateTime getDataFinal(){
+    public LocalDateTime getDataFinal(){
         return dataFinal;
     }    
 }
