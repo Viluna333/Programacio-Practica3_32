@@ -22,8 +22,9 @@ public class TalladoraLaser extends Maquina{
         super(codi, model, laboratori);
         if (potencia_W <= 0 || amplada_treball <= 0 || profunditat_treball <= 0) {
         
-            throw new IllegalArgumentException("Valor d'arguments erronis" + potencia_W + amplada_treball + profunditat_treball);
+            throw new IllegalArgumentException("Valor d'arguments erronis" );
         }
+        
         this.potencia_W = potencia_W;
         this.amplada_treball = amplada_treball; 
         this.profunditat_treball = profunditat_treball;
@@ -60,7 +61,8 @@ public class TalladoraLaser extends Maquina{
      * @param hores hores totals d'us de la talladora laser
      * @return cost total de us maquina
      */
-    public double calculaCost(double hores){
+    @Override
+    public double  CalculaCost(double hores, double quantitatMaterial){
         double cost = -1.0;
 
         if(hores <= MAX_HORES){

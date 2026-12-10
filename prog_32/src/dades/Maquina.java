@@ -1,6 +1,6 @@
 package dades;
 
-public abstract class  Maquina{
+public abstract class Maquina{
     
 
     private final String codi;

@@ -24,6 +24,7 @@ public class ImpressoraResina extends Maquina{
         if(capacitat_tanc_ml <= 0 || resolucio_micres <= 0){
             throw new IllegalArgumentException("Valor d'arguments erronis" + capacitat_tanc_ml + resolucio_micres);
         }
+        
         this.capacitat_tanc_ml = capacitat_tanc_ml;
         this.resolucio_micres = resolucio_micres;
     }
@@ -59,6 +60,7 @@ public class ImpressoraResina extends Maquina{
      * @param hores temps d'us en hores
      * @return cost total de treball amb impresora de resina
      */
+    @Override
     public double CalculaCost(double hores, double ml_resina){
         double cost = -1;
 

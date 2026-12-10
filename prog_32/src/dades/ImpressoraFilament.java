@@ -26,8 +26,17 @@ public class ImpressoraFilament extends Maquina{
     public ImpressoraFilament(String codi , String model, String laboratori, double ampladaMax, double profunditatMax, double alcadaMax, double diametre){
         super(codi, model, laboratori);
 
-        if (ampladaMax <= 0 || profunditatMax <= 0 || alcadaMax <= 0 || diametre <= 0) {
-            throw new IllegalArgumentException("Valor d'arguments erronis" + potencia_W + amplada_treball + profunditat_treball);
+        if (ampladaMax <= 0) {
+            throw new IllegalArgumentException("Valor d'argument ampladaMax erroni");
+        }
+        if(profunditatMax <= 0){
+            throw new IllegalArgumentException("Valor d'argument profunditatMax erroni");
+        }
+        if(alcadaMax <= 0){
+            throw new IllegalArgumentException("Valor d'argument alcadaMax erroni");
+        }
+        if(diametre <= 0){
+            throw new IllegalArgumentException("Valor d'argument diametre erroni");
         }
 
         this.ampladaMax = ampladaMax;
@@ -73,6 +82,7 @@ public class ImpressoraFilament extends Maquina{
      * @param g_filament grams de filament utilitzats
      * @return cost en euros de l'us de l'impresora de filament
      */
+    @Override
     public double CalculaCost(double hores, double g_filament){
         double cost = -1;
         if(hores <= MAX_HORES){
