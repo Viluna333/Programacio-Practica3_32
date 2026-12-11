@@ -46,7 +46,13 @@ public class LlistaMaquines{
             return trobat;
         }
 
-
+    /**
+     * Funcio per afegir a un document una maquina en especific
+     * 
+     * @param maquina_X maquina que es vol afegir al fitxer
+     * @throws LlistaPlenaException Una exepcio que es llença quan la llista esta plena
+     * @throws ElementRepetitException exepcio que es llença quan intentas afegir un element existent
+     */
     public void afegirMaquina(Maquina maquina_X) throws LlistaPlenaException, ElementRepetitException{
         if (maquina_X == null || maquina_X.getCodi() == null) {
             throw new IllegalArgumentException("La maquina o el seu codi no poden ser null.");
@@ -68,6 +74,73 @@ public class LlistaMaquines{
             maquines[i + 1] = maquina_X;
             numMaquines++;
     }
+
+    public void guardarFitxer(String nomFitxer) {
+        if(nomFitxer == null){
+            throw new IllegalArgumentException("El nom del fitxer es erroni.");
+        }
+
+        try (PrintWriter pw = new PrintWriter(new FileWriter(nomFitxer))) {
+            for (int i = 0; i < numMaquines; i++) {
+                pw.println(maquines[i].aFormatFitxer());
+            }
+        } catch (IOException e) {
+            System.err.println("Error en guardar el fitxer de maquina.");
+        }
+    }
+
+    public void carregarFitxer(String nomFitxer) throws FileNotFoundException, LlistaPlenaException, ElementRepetitException {
+    if (nomFitxer == null || nomFitxer.trim().isEmpty()) {
+        throw new IllegalArgumentException("El nom del fitxer es erroni.");
+    }
+
+    File fitxer = new File(nomFitxer);
+    try (Scanner sc = new Scanner(fitxer)) {
+        while (sc.hasNextLine()) {
+            String linia = sc.nextLine().trim();
+            if (linia.isEmpty()) {
+                continue;
+            }
+
+            String[] parts = linia.split(";");
+            String tipus = parts[0].trim();
+            Maquina novaMaquina = null;
+
+            if (("FILAMENT".equalsIgnoreCase(tipus) || "IMPRESSORA_FILAMENT".equalsIgnoreCase(tipus)) && parts.length == 8) {
+                novaMaquina = new ImpressoraFilament(
+                        parts[1].trim(),
+                        parts[2].trim(),
+                        parts[3].trim(),
+                        Double.parseDouble(parts[4].trim()),
+                        Double.parseDouble(parts[5].trim()),
+                        Double.parseDouble(parts[6].trim()),
+                        Double.parseDouble(parts[7].trim())
+                );
+            } else if (("RESINA".equalsIgnoreCase(tipus) || "IMPRESSORA_RESINA".equalsIgnoreCase(tipus)) && parts.length == 6) {
+                novaMaquina = new ImpressoraResina(
+                        parts[1].trim(),
+                        parts[2].trim(),
+                        parts[3].trim(),
+                        Double.parseDouble(parts[4].trim()),
+                        Double.parseDouble(parts[5].trim())
+                );
+            } else if (("LASER".equalsIgnoreCase(tipus) || "TALLADORA_LASER".equalsIgnoreCase(tipus)) && parts.length == 7) {
+                novaMaquina = new TalladoraLaser(
+                        parts[1].trim(),
+                        parts[2].trim(),
+                        parts[3].trim(),
+                        Double.parseDouble(parts[4].trim()),
+                        Double.parseDouble(parts[5].trim()),
+                        Double.parseDouble(parts[6].trim())
+                );
+            } else {
+                throw new IllegalArgumentException("Linia amb format invalid al fitxer de maquines: " + linia);
+            }
+
+            afegirMaquina(novaMaquina);
+        }
+    }
+}
 
         
 
