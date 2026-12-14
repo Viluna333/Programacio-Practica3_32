@@ -20,6 +20,13 @@ public class UsaUsuaris {
                 + " | Max treballs: " + inv.getMaxTreballsPendents());
         System.out.println("Empresa (+30% rec. de 100€) -> Esperat: 130.0 | Obtingut: " + emp.calcularImportFinal(costBase)
                 + " | Max treballs: " + emp.getMaxTreballsPendents());
+        
+        // Prova LimitTreballsSuperatException (Estudiant té màxim 2)
+        try {
+            est.validarLimitTreballs(2);
+        } catch (LimitTreballsSuperatException e) {
+            System.out.println("OK -> LimitTreballsSuperatException capturada: " + e.getMessage());
+        }
 
         System.out.println("\n=== 2. PROVES DE LLISTAUSUARIS (ORDRE I CERCA BINARIA) ===");
         LlistaUsuaris llista = new LlistaUsuaris(10);

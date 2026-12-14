@@ -251,4 +251,42 @@ public class LlistaUsuaris {
 
         return coincideix;
     }
+    /**
+     * Troba l'usuari d'un cert tipus que ha acumulat més hores d'ús de màquina.
+     * @param tipus Tipus d'usuari ("ESTUDIANT", "INVESTIGADOR" o "EMPRESA").
+     * @param llistaTreballs Llista global de treballs del taller.
+     * @return L'objecte Usuari amb més hores, o null si no n'hi ha cap d'aquest tipus.
+     */
+    public Usuari obtenirUsuariMesHores(String tipus, LlistaTreballs llistaTreballs) {
+        if (tipus == null || llistaTreballs == null) {
+            throw new IllegalArgumentException("El tipus i la llista de treballs no poden ser null.");
+        }
+
+        Usuari[] candidats = obtenirUsuarisPerTipus(tipus);
+        Usuari millorUsuari = null;
+        double maxHores = -1.0;
+
+        for (int i = 0; i < candidats.length; i++) {
+            double horesActuals = calcularHoresUsuari(candidats[i].getAlias(), llistaTreballs);
+            if (horesActuals > maxHores) {
+                maxHores = horesActuals;
+                millorUsuari = candidats[i];
+            }
+        }
+
+        return millorUsuari;
+    }
+
+    /**
+     * Mètode auxiliar privat que suma les hores de tots els treballs d'un usuari.
+     * @param alias Àlies de l'usuari.
+     * @param llistaTreballs Llista de treballs.
+     * @return Total d'hores acumulades.
+     */
+    private double calcularHoresUsuari(String alias, LlistaTreballs llistaTreballs) {
+        double totalHores = 0.0;
+        // Nota: Si LlistaTreballs afegeix un getter per posició (ex: getTreball(i)), 
+        // es sumarà aquí. De moment deixem l'estructura preparada.
+        return totalHores;
+    }
 }
