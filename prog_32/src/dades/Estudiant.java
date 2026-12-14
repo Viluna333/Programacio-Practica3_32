@@ -28,7 +28,7 @@ public class Estudiant extends Usuari{
     public int getAnyInici() {
         return anyInici;
     }
-    
+
     /**
      * Els estudiants poden tenir com a màxim 2 treballs pendents o en curs.
      */
@@ -44,7 +44,10 @@ public class Estudiant extends Usuari{
     public double calcularImportFinal(double costUsBase) {
         return costUsBase * DESCOMPTE;
     }
-
+    @Override
+    public String getTipus() {
+        return "ESTUDIANT";
+    }
 
     /**
      * Format per al fitxer de text separat per ';'.
