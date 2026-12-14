@@ -36,6 +36,10 @@ public class Empresa extends Usuari{
         return LIMIT_TREBALLS;
     }
 
+    @Override
+    public String getTipus() {
+        return "EMPRESA";
+    }
     /**
      * Aplica un recàrrec del 30% al cost d'ús de la màquina (cost * 1.30).
      */

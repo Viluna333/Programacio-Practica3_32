@@ -30,6 +30,12 @@ public abstract class Usuari {
     }
 
     /**
+     * Retorna el tipus d'usuari ("ESTUDIANT", "INVESTIGADOR" o "EMPRESA").
+     * @return Cadena amb el tipus d'usuari.
+     */
+    public abstract String getTipus();
+
+    /**
      * Mètode abstracte per obtenir el límit de treballs pendents o en curs.
      * @return Nombre màxim de treballs.
      */
