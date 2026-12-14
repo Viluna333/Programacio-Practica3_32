@@ -1,7 +1,7 @@
 package dades;
 
 /**
- * Gestiona el conjunt de treballs del taller mitjançant un array propi de Treball
+ * Gestiona el conjunt de treballs del taller mitjançant un array propi de Treball.
  */
 public class LlistaTreballs {
     /* Atributs de la llista */
@@ -30,9 +30,18 @@ public class LlistaTreballs {
     }
 
     /**
+     * Indica si la llista no conté cap treball.
+     *
+     * @return true si és buida, false en cas contrari.
+     */
+    public boolean esBuida() {
+        return nElem == 0;
+    }
+
+    /**
      * Retorna el treball situat a la posició indicada dins la llista.
      *
-     * @param posicio index del treball dins l'array (entre 0 i nElem - 1).
+     * @param posicio Índex del treball dins l'array (entre 0 i nElem - 1).
      * @return El treball de la posició indicada, o null si la posició no és vàlida.
      */
     public Treball getTreball(int posicio) {
@@ -105,6 +114,26 @@ public class LlistaTreballs {
     }
 
     /**
+     * Calcula el total d'hores acumulades en treballs d'un usuari concret.
+     *
+     * @param aliasUsuari Àlies de l'usuari.
+     * @return Suma de les hores de durada dels treballs de l'usuari.
+     */
+    public double calcularHoresUsuari(String aliasUsuari) {
+        double totalHores = 0.0;
+        if (aliasUsuari != null) {
+            for (int i = 0; i < nElem; i++) {
+                Treball actual = llista[i];
+                if (actual != null && actual.getUsuari() != null
+                        && aliasUsuari.equalsIgnoreCase(actual.getUsuari().getAlias())) {
+                    totalHores += actual.getDuradaHores();
+                }
+            }
+        }
+        return totalHores;
+    }
+
+    /**
      * Cerca el treball que actualment està "en curs" en una màquina determinada.
      *
      * @param codiMaquina Codi identificador de la màquina.
@@ -148,6 +177,65 @@ public class LlistaTreballs {
     }
 
     /**
+     * Retorna una nova LlistaTreballs amb els treballs que tenen l'estat indicat.
+     *
+     * @param estat Estat a filtrar (ex: "pendent", "en curs", "finalitzat").
+     * @return Llista filtrada per estat.
+     */
+    public LlistaTreballs filtrarPerEstat(String estat) {
+        LlistaTreballs resultat = new LlistaTreballs(nElem > 0 ? nElem : 1);
+        if (estat != null) {
+            for (int i = 0; i < nElem; i++) {
+                Treball actual = llista[i];
+                if (actual != null && estat.equalsIgnoreCase(actual.getEstat())) {
+                    resultat.afegir(actual);
+                }
+            }
+        }
+        return resultat;
+    }
+
+    /**
+     * Retorna una nova LlistaTreballs amb els treballs d'un usuari concret.
+     *
+     * @param aliasUsuari Àlies de l'usuari.
+     * @return Llista filtrada per usuari.
+     */
+    public LlistaTreballs filtrarPerUsuari(String aliasUsuari) {
+        LlistaTreballs resultat = new LlistaTreballs(nElem > 0 ? nElem : 1);
+        if (aliasUsuari != null) {
+            for (int i = 0; i < nElem; i++) {
+                Treball actual = llista[i];
+                if (actual != null && actual.getUsuari() != null
+                        && aliasUsuari.equalsIgnoreCase(actual.getUsuari().getAlias())) {
+                    resultat.afegir(actual);
+                }
+            }
+        }
+        return resultat;
+    }
+
+    /**
+     * Retorna una nova LlistaTreballs amb els treballs assignats a una màquina.
+     *
+     * @param codiMaquina Codi identificador de la màquina.
+     * @return Llista filtrada per màquina.
+     */
+    public LlistaTreballs filtrarPerMaquina(String codiMaquina) {
+        LlistaTreballs resultat = new LlistaTreballs(nElem > 0 ? nElem : 1);
+        if (codiMaquina != null) {
+            for (int i = 0; i < nElem; i++) {
+                Treball actual = llista[i];
+                if (actual != null && actual.getMaquina() != null
+                        && codiMaquina.equalsIgnoreCase(actual.getMaquina().getCodi())) {
+                    resultat.afegir(actual);
+                }
+            }
+        }
+        return resultat;
+    }
+
+    /**
      * Elimina de la llista el treball amb el codi indicat i desplaça els
      * elements següents per no deixar forats.
      *
@@ -173,5 +261,24 @@ public class LlistaTreballs {
             }
         }
         return eliminat;
+    }
+
+    /**
+     * Retorna una representació en text de tots els treballs de la llista.
+     *
+     * @return Cadena amb el contingut de la llista.
+     */
+    @Override
+    public String toString() {
+        String resultat;
+        if (nElem == 0) {
+            resultat = "No hi ha treballs a la llista.";
+        } else {
+            resultat = "Llista de treballs (" + nElem + "):\n";
+            for (int i = 0; i < nElem; i++) {
+                resultat = resultat + " - " + llista[i].toString() + "\n";
+            }
+        }
+        return resultat;
     }
 }
