@@ -1,6 +1,5 @@
 package JocDeProvesAlvaro;
 
-import java.io.File;
 import java.io.FileNotFoundException;
 
 import dades.ElementRepetitException;
@@ -25,24 +24,11 @@ public class UsaMaquina {
         provemPersistenciaIFitxerInexistent(llista);
     }
 
-    public static void carregemFitxer(LlistaMaquines llista) {
-        System.out.println("-> 1. Carreguem les dades des del document de prova.");
-        String ruta = "fitxers/maquines_test.txt";
 
-        try {
-            llista.carregarFitxer(ruta);
-            System.out.println("OK -> Maquines carregades des de " + ruta + ", numero de linies: " + llista.getNumMaquines());
-        } catch (FileNotFoundException e) {
-            System.err.println("ERROR -> No s'ha trobat el fitxer: " + e.getMessage());
-        } catch (LlistaPlenaException | ElementRepetitException e) {
-            System.err.println("ERROR -> Error en afegir maquines des del fitxer: " + e.getMessage());
-        }
-        System.out.println();
-    }
 
     public static void creemMaquines() {
-        System.out.println("-> 2. Creem maquines i les validem (constructores i excepcions).");
-
+        System.out.println("--> 1. Creem maquines i les validem (constructores i excepcions).");
+        System.out.println("\n->Probem els constructors.");
         try {
             ImpressoraFilament mFilament = new ImpressoraFilament("M10", "Bambu417", "Lab1",
                     250.0, 210.0, 220.0, 1.75);
@@ -57,6 +43,7 @@ public class UsaMaquina {
         }
 
         // Comprovacio de valors no valids (<= 0) o nulls als constructors
+        System.out.println("\n->Fiquem a proba els contsructors");
         try {
             new ImpressoraFilament("M65", "Bambu102", "Lab1", 0, 200, 200, 1.75);
             System.out.println("AVIS -> S'esperava IllegalArgumentException per ampladaMax <= 0");
@@ -137,8 +124,8 @@ public class UsaMaquina {
     }
 
     public static void provemFormatsICosts() {
-        System.out.println("\n-> 3. Provem toString(), aFormatFitxer(), getters i calcul de costos.");
-
+        System.out.println("\n--> 2. Provem toString(), aFormatFitxer(), getters i calcul de costos.");
+        System.out.println("\n->Provem els toString() i el aFormatFitxer().");
         ImpressoraFilament mFilament = new ImpressoraFilament("M10", "Bambu417", "Lab1",
                 250.0, 210.0, 220.0, 1.75);
         ImpressoraResina mResina = new ImpressoraResina("M11", "Elegoo741", "Lab2",
@@ -153,12 +140,19 @@ public class UsaMaquina {
         }
 
         //Proves de getters especifics
-        System.out.println("Getters Filament -> amplada=" + mFilament.getampladaMax()
+        System.out.println("\n->Provem els getters.");
+        System.out.println("Getters "+ mFilament.getTipus()+" -> Codi=" + mFilament.getCodi() + " Model=" + mFilament.getModel() + " Laboratori=" + mFilament.getLaboratori() + "amplada=" + mFilament.getampladaMax()
                 + ", prof=" + mFilament.getprofunditatMax()
                 + ", alcada=" + mFilament.getalcadaMax()
                 + ", diam=" + mFilament.getdiametre());
+        System.out.println("Getters "+ mResina.getTipus() + " -> Codi=" + mResina.getCodi() + " Model="  + mResina.getModel() + " Laboratori="  + mResina.getLaboratori() + " Laboratori=" + "capacitat tanc ml=" + mResina.getcapacitat_tanc_ml()
+                + ", resolucio en micres=" + mResina.getresolucio_micres());
+        System.out.println("Getters "+ mLaser.getTipus() + " -> Codi=" + mLaser.getCodi() + " Model=" + mLaser.getModel() + " Laboratori="  + mLaser.getLaboratori()  + " Laboratori=" +  "potencia en Watts=" + mLaser.getpotencia_W()
+                + ", amplada del treball=" + mLaser.getamplada_treball()
+                + ", profunditat treball=" + mLaser.getprofunditat_treball());
 
         //Proves de calcul de cost (casos valids i fora de limit)
+        System.out.println("\n->Probem els calculs de costos i les seves limitacions.");
         System.out.println("Filament (10h, 100g)  -> esperat 20.0 | obtingut: " + mFilament.CalculaCost(10, 100));
         System.out.println("Filament (24h, 50g)   -> esperat 38.5 | obtingut: " + mFilament.CalculaCost(24, 50));
         System.out.println("Filament (25h, 100g)  -> esperat -1.0 | obtingut: " + mFilament.CalculaCost(25, 100));
@@ -169,29 +163,37 @@ public class UsaMaquina {
         System.out.println("Resina (4h, 1200ml)   -> esperat -1.0 | obtingut: " + mResina.CalculaCost(4, 1200));
 
         System.out.println("Laser (1.5h, 0 mat)   -> esperat 22.5 | obtingut: " + mLaser.CalculaCost(1.5, 0));
-        System.out.println("Laser (2.0h, 99 mat)  -> esperat 30.0 | obtingut: " + mLaser.CalculaCost(2.0, 99));
+        System.out.println("Laser (2.0h, 99 mat)  -> esperat 30.0 | obtingut: " + mLaser.CalculaCost(2.0, 99));//ignora el 99
         System.out.println("Laser (2.5h, 0 mat)   -> esperat -1.0 | obtingut: " + mLaser.CalculaCost(2.5, 0));
     }
 
     public static void provemOperacionsLlista(LlistaMaquines llista) {
-        System.out.println("\n-> 4. Provem cerca, filtres, insercio ordenada, esborrat i excepcions de LlistaMaquines.");
+        System.out.println("\n-> 3. Provem cerca, filtres, insercio ordenada, esborrat i excepcions de LlistaMaquines.");
 
         //Cerca binaria (indiferent a majuscules/minuscules)
+        System.out.println("\n->Probem la busqueda de maquines.");
         Maquina trobada = llista.buscarMaquina("m01");
-        System.out.println("Cerca 'm01' (existent): " + trobada.toString());
+        if (trobada != null) {
+            System.out.println("Cerca 'm01' (existent): " + trobada);
+        } else {
+            System.out.println("Cerca 'm01' (no trobada / null)");
+        }
         Maquina noTrobada = llista.buscarMaquina("M99");
         System.out.println("Cerca 'M99' (inexistent): " + noTrobada);
 
         //Filtres per tipus
+        System.out.println("\n->Probem els filtres per tipus de maquinas.");
         System.out.println("Total FILAMENT, numero de instancies: " + llista.obtenirMaquinesPerTipus("FILAMENT").length);
         System.out.println("Total RESINA, numero de instancies: " + llista.obtenirMaquinesPerTipus("RESINA").length);
         System.out.println("Total LASER, numero de instancies: " + llista.obtenirMaquinesPerTipus("LASER").length);
 
-        //Filtre per laboratori (utilitzem new String("Lab1") per comprovar comparacio d'Strings)
+        //Filtre per laboratori (utilitzem new String per comprovar l'Strings)
+        System.out.println("\n->Probem els filtres per laboratoris de maquinas.");
         System.out.println("Total al Lab1, numero de instancies: " + llista.obtenirMaquinesPerLaboratori(new String("Lab1")).length);
         System.out.println("Total al Lab2, numero de instancies: " + llista.obtenirMaquinesPerLaboratori(new String("Lab2")).length);
 
         //Afegir noves maquines
+        System.out.println("\n->Afegim maquines.");
         try {
             llista.afegirMaquina(new ImpressoraFilament("M10", "Bambu642", "Lab1", 256.0, 256.0, 256.0, 1.75));
             llista.afegirMaquina(new ImpressoraResina("M11", "Elegoo318", "Lab2", 800.0, 22.0));
@@ -204,6 +206,7 @@ public class UsaMaquina {
         }
 
         //Prova d'ElementRepetitException
+        System.out.println("\n->Probem les excepcions creades.");
         try {
             llista.afegirMaquina(new ImpressoraFilament("M10", "Bambu111", "Lab1", 200, 200, 200, 1.75));
             System.out.println("AVIS -> S'esperava ElementRepetitException per codi M10 repetit");
@@ -213,7 +216,8 @@ public class UsaMaquina {
             System.out.println("ERROR -> Excepcio inesperada: " + e.getMessage());
         }
 
-        //Prova de LlistaPlenaException amb una llista de capacitat 2
+        //Prova de LlistaPlenaException amb una llista
+        
         try {
             LlistaMaquines llistaPetita = new LlistaMaquines(new Maquina[2], 0);
             llistaPetita.afegirMaquina(new TalladoraLaser("M20", "Creality105", "Lab1", 40, 300, 300));
@@ -228,6 +232,7 @@ public class UsaMaquina {
 
         //Esborrar maquina existent i inexistent 
         //Borrem tot per tornar a probar
+        System.out.println("\n->Probem a borrar elements.");
         int abans = llista.getNumMaquines();
         llista.borrarMaquina("M10");
         System.out.println("Esborrat 'M10' -> abans: " + abans + ", ara: " + llista.getNumMaquines()
@@ -240,11 +245,26 @@ public class UsaMaquina {
                 + ", cerca M12: " + llista.buscarMaquina("M12"));
         llista.borrarMaquina("M99");
         System.out.println("Esborrat 'M99' (inexistent) -> total es mante en: " + llista.getNumMaquines());
+        System.out.println("Total de elements " + llista.getNumMaquines());
+        System.out.println();
+    }
+    public static void carregemFitxer(LlistaMaquines llista) {
+        System.out.println("-->Carreguem les dades des del document de prova.");
+        String ruta = "fitxers/maquines_test.txt";
+
+        try {
+            llista.carregarFitxer(ruta);
+            System.out.println("OK -> Maquines carregades des de " + ruta + ", numero de linies: " + llista.getNumMaquines());
+        } catch (FileNotFoundException e) {
+            System.err.println("ERROR -> No s'ha trobat el fitxer: " + e.getMessage());
+        } catch (LlistaPlenaException | ElementRepetitException e) {
+            System.err.println("ERROR -> Error en afegir maquines des del fitxer: " + e.getMessage());
+        }
         System.out.println();
     }
 
     public static void provemPersistenciaIFitxerInexistent(LlistaMaquines llista) {
-        System.out.println("-> 5. Provem guardarFitxer, recarregar i fitxer inexistent.");
+        System.out.println("-> 4. Provem guardarFitxer, recarregar i fitxer inexistent.");
 
         String fitxerSortida = "fitxers/maquines_test.txt";
     
@@ -262,12 +282,11 @@ public class UsaMaquina {
             System.out.println("ERROR -> Error recarregant el fitxer guardat: " + e.getMessage());
         }
 
-        // Prova amb un fitxer que no existeix
         try {
             llistaRecarregada.carregarFitxer("fitxer_no_existeix.txt");
-            System.out.println("AVIS -> S'esperava FileNotFoundException");
+            System.out.println("S'esperava FileNotFoundException");
         } catch (FileNotFoundException e) {
-            System.out.println("OK -> FileNotFoundException capturada correctament per fitxer inexistent.");
+           System.out.println("OK -> FileNotFoundException capturada correctament per fitxer inexistent: " + e.getMessage());
         } catch (LlistaPlenaException | ElementRepetitException e) {
             System.out.println("ERROR -> Excepcio inesperada: " + e.getMessage());
         }

@@ -160,12 +160,10 @@ public class LlistaMaquines{
                 }
                 if (novaMaquina != null) {
                     afegirMaquina(novaMaquina);
-                }
+                }  
                 
             }
-        } catch (FileNotFoundException e) {
-            System.err.println("Fitxer d'usuaris no trobat" + e.getMessage());
-        }
+        } 
     }
 
     /**
@@ -311,13 +309,4 @@ public class LlistaMaquines{
         }
         return maquina;
     }
-      
- 
-
-
-
-    
-
-
-
 }
