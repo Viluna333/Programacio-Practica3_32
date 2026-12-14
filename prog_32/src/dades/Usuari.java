@@ -5,6 +5,12 @@ public abstract class Usuari {
     private String nom;
     private String correu;
 
+    /**
+     * Constructor de la classe abstracta Usuari.
+     * @param alias Àlies únic que identifica l'usuari al taller.
+     * @param nom Nom real de l'usuari.
+     * @param correu Correu electrònic de contacte.
+     */
     public Usuari(String alias, String nom, String correu){
         this.alias = alias;
         this.nom = nom;
@@ -41,6 +47,19 @@ public abstract class Usuari {
      * @return Cadena de text formatada per al fitxer usuaris.txt.
      */
     public abstract String aFormatFitxer();
+    /**
+     * Comprova si l'usuari pot afegir un nou treball segons els que ja té pendents o en curs.
+     * @param treballsActius Nombre de treballs pendents o en curs que té actualment l'usuari.
+     * @throws LimitTreballsSuperatException Si l'usuari ja ha assolit el seu límit màxim.
+     */
+    public void validarLimitTreballs(int treballsActius) throws LimitTreballsSuperatException {
+        if (treballsActius >= getMaxTreballsPendents()) {
+            throw new LimitTreballsSuperatException(
+                "L'usuari " + alias + " ja ha assolit el límit de " + getMaxTreballsPendents() + " treballs pendents o en curs."
+            );
+        }
+    }
+
 }
 
 
