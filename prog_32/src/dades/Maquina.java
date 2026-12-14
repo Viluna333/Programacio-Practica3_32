@@ -16,14 +16,14 @@ public abstract class Maquina{
      * @param laboratori laboratori on es troba la maquina
      */
     public Maquina(String codi, String model, String laboratori) {
-        if(codi != null){
-            throw new IllegalArgumentException("Valor d'argument capacitat_tanc_ml erroni");
+        if(codi == null){
+            throw new IllegalArgumentException("Valor d'argument codi erroni");
         }
-        if (model != null) {
-            throw new IllegalArgumentException("Valor d'argument resolucio_micres erroni" );
+        if (model == null) {
+            throw new IllegalArgumentException("Valor d'argument model erroni" );
         }
-        if (laboratori != null) {
-            throw new IllegalArgumentException("Valor d'argument resolucio_micres erroni" );
+        if (laboratori == null) {
+            throw new IllegalArgumentException("Valor d'argument laboratori erroni" );
         }
         this.codi = codi;
         this.model = model;

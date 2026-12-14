@@ -56,7 +56,7 @@ public class TalladoraLaser extends Maquina{
      */
     @Override
     public String aFormatFitxer() {
-        return "Laser;" + getCodi() + ";" + getModel() + ";" + getLaboratori() + ";"
+        return "LASER;" + getCodi() + ";" + getModel() + ";" + getLaboratori() + ";"
          + this.potencia_W + ";" + this.amplada_treball + ";" + this.profunditat_treball;
     }
     

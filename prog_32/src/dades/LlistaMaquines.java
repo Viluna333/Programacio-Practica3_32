@@ -114,7 +114,7 @@ public class LlistaMaquines{
      * @throws ElementRepetitException es llença a afegirMaquina
      */
     public void carregarFitxer(String nomFitxer) throws FileNotFoundException, LlistaPlenaException, ElementRepetitException {
-        if (nomFitxer == null || nomFitxer.trim().isEmpty()) {
+        if (nomFitxer == null || nomFitxer.isEmpty()) {
             throw new IllegalArgumentException("El nom del fitxer es erroni.");
         }
 
@@ -135,19 +135,19 @@ public class LlistaMaquines{
 
                 Maquina novaMaquina = null;
                 try{
-                    if (("FILAMENT".equalsIgnoreCase(tipus) || "IMPRESSORA_FILAMENT".equalsIgnoreCase(tipus)) && camps.length == 8) {
+                    if ("FILAMENT".equalsIgnoreCase(tipus)) {
                         double ampladaMax = Double.parseDouble(camps[4]);
                         double profunditatMax = Double.parseDouble(camps[5]);
                         double alcadaMax = Double.parseDouble(camps[6]);   
                         double diametre = Double.parseDouble(camps[7]); 
             
                         novaMaquina = new ImpressoraFilament(codi, model, laboratori, ampladaMax, profunditatMax, alcadaMax, diametre);
-                    } else if (("RESINA".equalsIgnoreCase(tipus) || "IMPRESSORA_RESINA".equalsIgnoreCase(tipus)) && camps.length == 6) {
+                    } else if ("RESINA".equalsIgnoreCase(tipus)) {
                         double capacitat_tanc_ml = Double.parseDouble(camps[4]);
                         double resolucio_micres = Double.parseDouble(camps[5]);
                         
                         novaMaquina = new ImpressoraResina(codi, model, laboratori, capacitat_tanc_ml, resolucio_micres);
-                    } else if (("LASER".equalsIgnoreCase(tipus) || "TALLADORA_LASER".equalsIgnoreCase(tipus)) && camps.length == 7) {
+                    } else if ("LASER".equalsIgnoreCase(tipus) ) {
                         double potencia_W = Double.parseDouble(camps[4]);
                         double amplada_treball = Double.parseDouble(camps[5]);
                         double profunditat_treball = Double.parseDouble(camps[6]);
@@ -155,7 +155,7 @@ public class LlistaMaquines{
                         novaMaquina = new TalladoraLaser(codi, model, laboratori, potencia_W, amplada_treball, profunditat_treball);
                         
                     }
-                } catch(IllegalArgumentException e){
+                } catch (IllegalArgumentException e) {
                     System.err.println("Linia amb format invalid: " + linia);
                 }
                 if (novaMaquina != null) {
