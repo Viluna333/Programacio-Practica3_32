@@ -49,4 +49,7 @@ public abstract class Maquina{
      */
     public abstract String aFormatFitxer();
 
+
+    public abstract boolean suportaMaterial(String material);
+    public abstract boolean dinsLimits(double duradaHores, double quantitatMaterial);
 }

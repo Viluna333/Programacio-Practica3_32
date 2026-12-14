@@ -73,7 +73,9 @@ public class ImpressoraResina extends Maquina{
 
         return cost;
     }
-
-
+    
+    public boolean suportaMaterial(String material) {
+        return material != null && material.trim().equalsIgnoreCase("resina");
+    }
 
 }

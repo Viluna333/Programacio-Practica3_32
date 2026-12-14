@@ -284,12 +284,30 @@ public class LlistaMaquines{
         } 
 
     }
- 
+    public String llistarPerTipus(String tipus) {
+        if (tipus == null) {
+            return "Tipus de màquina no vàlid.";
+        }
 
+        Maquina[] trobades;
+        try {
+            trobades = obtenirMaquinesPerTipus(tipus);
+        } catch (IllegalArgumentException e) {
+            return "Tipus de màquina no vàlid.";
+        }
 
+        if (trobades.length == 0) {
+            return "No hi ha màquines del tipus " + tipus + ".";
+        }
 
+        String resultat = "";
+        for (int i = 0; i < trobades.length; i++) {
+            if (trobades[i] != null) {
+                resultat += trobades[i].toString() + "\n";
+            }
+        }
+        return resultat;
+    }
     
-
-
 
 }

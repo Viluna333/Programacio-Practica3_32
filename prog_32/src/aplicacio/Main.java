@@ -1,18 +1,20 @@
 package aplicacio;
 
 import consola.AppConsola;
+import dades.ElementRepetitException;
+import dades.Empresa;
 import dades.Estudiant;
 import dades.ImpressoraFilament;
 import dades.ImpressoraResina;
 import dades.Investigador;
 import dades.LlistaMaquines;
+import dades.LlistaPlenaException;
 import dades.LlistaTreballs;
 import dades.LlistaUsuaris;
 import dades.Maquina;
 import dades.TalladoraLaser;
 import dades.Treball;
 import dades.Usuari;
-import excepcions.TallerException;
 import grafica.AppGrafica;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -230,11 +232,7 @@ public class Main {
         System.out.println("-------------------------------------------------------");
     }
 
-    private static void executarOpcio(
-            int opcio,
-            LlistaUsuaris usuaris,
-            LlistaMaquines maquines,
-            LlistaTreballs treballs) throws TallerException {
+    private static void executarOpcio(int opcio, LlistaUsuaris usuaris, LlistaMaquines maquines, LlistaTreballs treballs) {
         switch (opcio) {
             case 1:
                 opcio1IndicarDataHora();
@@ -252,10 +250,10 @@ public class Main {
                 opcio5AfegirTalladoraLaser(maquines);
                 break;
             case 6:
-                opcio6DetallMaquina(maquines);
+                opcio6DetallMaquina(maquines, treballs);
                 break;
             case 7:
-                opcio7DetallUsuari(usuaris);
+                opcio7DetallUsuari(usuaris, treballs);
                 break;
             case 8:
                 opcio8EnviarTreball(usuaris, maquines, treballs);
@@ -270,7 +268,7 @@ public class Main {
                 opcio11FinalitzarTreballEnCurs(maquines, treballs);
                 break;
             case 12:
-                opcio12MostrarTreballsPendentsPerTipus(treballs);
+                opcio12TreballsPendentsPerTipus(treballs);
                 break;
             case 13:
                 opcio13FacturaMensualUsuari(usuaris, treballs);
@@ -279,7 +277,7 @@ public class Main {
                 opcio14RecaptacioEntreDates(treballs);
                 break;
             case 15:
-                opcio15HoresUsMaquinesEntreDates(maquines, treballs);
+                opcio15HoresUsPerMaquinaEntreDates(maquines, treballs);
                 break;
             case 16:
                 opcio16UsuariMesHoresPerTipus(usuaris, treballs);
@@ -370,40 +368,8 @@ public class Main {
             System.out.println("Llista no vàlida.");
         }
     }
-
-    public String llistarPerTipus(String tipus) {
-        String resultat = "";
-        boolean trobat = false;
-        for (int i = 0; i < numUsuaris; i++) {
-            if (llista[i].getTipus().equalsIgnoreCase(tipus)) {
-                resultat += llista[i].toString() + "\n";
-                trobat = true;
-            }
-        }
-        if (!trobat) {
-            return "No hi ha usuaris del tipus " + tipus + ".";
-        }
-        return resultat;
-    }
-    public String llistarPerTipus(String tipus) {
-        String resultat = "";
-        boolean trobat = false;
-
-        for (int i = 0; i < numMaquines; i++) {
-            if (llista[i].getTipus().equalsIgnoreCase(tipus)) {
-                resultat += llista[i].toString() + "\n";
-                trobat = true;
-            }
-        }
-
-        if (!trobat) {
-            return "No hi ha màquines del tipus " + tipus + ".";
-        }
-        return resultat;
-    }
-
     
-    private static void opcio3AfegirImpressoraFilament(LlistaMaquines maquines) throws TallerException {
+    private static void opcio3AfegirImpressoraFilament(LlistaMaquines maquines) {
         System.out.println("\n--- Afegir nova impressora 3D de filament ---");
         System.out.print("Codi de màquina: ");
         String codi = teclat.nextLine();
@@ -419,10 +385,15 @@ public class Main {
         double alcadaMax = llegirDouble("Alçada màxima: ");
         double diametre = llegirDouble("Diàmetre de la peça: ");
 
-        try {
-            ImpressoraFilament novaImpressora = new ImpressoraFilament(codi, model, laboratori, ampladaMax, profunditatMax, alcadaMax, diametre);
-                maquines.afegirMaquina(novaImpressora);
-                System.out.println("Impressora 3D de filament afegida correctament.");
+       try {
+            ImpressoraFilament novaImpressora = new ImpressoraFilament(
+                    codi, model, laboratori, ampladaMax, profunditatMax, alcadaMax, diametre);
+            maquines.afegirMaquina(novaImpressora);
+            System.out.println("Impressora 3D de filament afegida correctament.");
+        } catch (LlistaPlenaException e) {
+            System.out.println("No s'ha pogut afegir la màquina: " + e.getMessage());
+        } catch (ElementRepetitException e) {
+            System.out.println("No s'ha pogut afegir la màquina: " + e.getMessage());
         } catch (IllegalArgumentException e) {
             System.out.println("Error en les dades de la màquina: " + e.getMessage());
         }
@@ -439,7 +410,7 @@ public class Main {
             }
         }
     }
-    private static void opcio4AfegirImpressoraResina(LlistaMaquines maquines) throws TallerException {
+    private static void opcio4AfegirImpressoraResina(LlistaMaquines maquines) {
         System.out.println("\n--- Afegir nova impressora 3D de resina ---");
         System.out.print("Codi de màquina: ");
         String codi = teclat.nextLine();
@@ -454,15 +425,20 @@ public class Main {
         double resolucioMicres = llegirDouble("Resolució de les micres: ");
 
         try {
-            ImpressoraResina novaImpressora = new ImpressoraResina(codi, model, laboratori, capacitatTancMl, resolucioMicres);
+            ImpressoraResina novaImpressora = new ImpressoraResina(
+                    codi, model, laboratori, capacitatTancMl, resolucioMicres);
             maquines.afegirMaquina(novaImpressora);
             System.out.println("Impressora 3D de resina afegida correctament.");
+        } catch (LlistaPlenaException e) {
+            System.out.println("No s'ha pogut afegir la màquina: " + e.getMessage());
+        } catch (ElementRepetitException e) {
+            System.out.println("No s'ha pogut afegir la màquina: " + e.getMessage());
         } catch (IllegalArgumentException e) {
             System.out.println("Error en les dades de la màquina: " + e.getMessage());
         }
     }
 
-    private static void opcio5AfegirTalladoraLaser(LlistaMaquines maquines) throws TallerException {
+    private static void opcio5AfegirTalladoraLaser(LlistaMaquines maquines) {
         System.out.println("\n--- Afegir nova talladora làser ---");
         System.out.print("Codi de màquina: ");
         String codi = teclat.nextLine();
@@ -478,9 +454,14 @@ public class Main {
         double profunditatTreball = llegirDouble("Profunditat del treball: ");
 
         try {
-            TalladoraLaser novaTalladora = new TalladoraLaser(codi, model, laboratori, potenciaW, ampladaTreball, profunditatTreball);
+            TalladoraLaser novaTalladora = new TalladoraLaser(
+                    codi, model, laboratori, potenciaW, ampladaTreball, profunditatTreball);
             maquines.afegirMaquina(novaTalladora);
             System.out.println("Talladora làser afegida correctament.");
+        } catch (LlistaPlenaException e) {
+            System.out.println("No s'ha pogut afegir la màquina: " + e.getMessage());
+        } catch (ElementRepetitException e) {
+            System.out.println("No s'ha pogut afegir la màquina: " + e.getMessage());
         } catch (IllegalArgumentException e) {
             System.out.println("Error en les dades de la màquina: " + e.getMessage());
         }
@@ -583,19 +564,41 @@ public class Main {
 
         Usuari u = usuaris.buscarUsuari(alies);
         if (u == null) {
-            System.out.println("L'usuari no existeix. Introdueix les seves dades per afegir-lo:");
+            System.out.println("L'usuari no existeix. Indica el tipus (1=Estudiant, 2=Investigador, 3=Empresa):");
+            int tipusNou = llegirEnter("Tipus (1-3): ");
+
             System.out.print("Nom: ");
             String nom = teclat.nextLine();
             System.out.print("Correu / contacte: ");
             String contacte = teclat.nextLine();
 
+            if (tipusNou == 1) {
+                System.out.print("Ensenyament: ");
+                String ensenyament = teclat.nextLine();
+                int anyInici = llegirEnter("Any d'inici: ");
+                u = new Estudiant(alies, nom, contacte, ensenyament, anyInici);
+            } else if (tipusNou == 2) {
+                System.out.print("Departament: ");
+                String departament = teclat.nextLine();
+                System.out.print("Codi projecte: ");
+                String codiProjecte = teclat.nextLine();
+                u = new Investigador(alies, nom, contacte, departament, codiProjecte);
+            } else if (tipusNou == 3) {
+                System.out.print("CIF: ");
+                String cif = teclat.nextLine();
+                System.out.print("Persona de contacte: ");
+                String personaContacte = teclat.nextLine();
+                u = new Empresa(alies, nom, contacte, cif, personaContacte);
+            } else {
+                System.out.println("Tipus d'usuari no vàlid.");
+                return;
+            }
 
-            u = new Usuari(alies, nom, contacte);
             try {
-                usuaris.afegirUsuari(u); 
+                usuaris.afegirUsuari(u);
             } catch (Exception e) {
                 System.out.println("No s'ha pogut afegir l'usuari: " + e.getMessage());
-                return;
+            return;
             }
         }
 
@@ -840,7 +843,7 @@ public class Main {
 
         for (int i = 0; i < treballs.getNElem(); i++) {
             Treball t = treballs.getTreball(i); // o getElem(i) segons el vostre mètode
-            if (t != null && t.getUsuari() != null && alies.equalsIgnoreCase(t.getUsuari().getAlies())
+            if (t != null && t.getUsuari() != null && alies.equalsIgnoreCase(t.getUsuari().getAlias())
                 && "acabat".equalsIgnoreCase(t.getEstat()) && t.getDataFinal() != null
                 && t.getDataFinal().getYear() == any && t.getDataFinal().getMonthValue() == mes) {
 

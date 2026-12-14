@@ -78,5 +78,8 @@ public class TalladoraLaser extends Maquina{
 
     }
 
+    public boolean suportaMaterial(String material) {
+        return material != null && material.trim().equalsIgnoreCase("cap");
+    }
 
 }
