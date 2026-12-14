@@ -15,6 +15,16 @@ public class Treball {
     private LocalDateTime dataFinal;
 
     /* Constructor Treball */
+    /**
+     * Crea un nou treball en estat pendent i sense data de finalització.
+     * @param codi
+     * @param maquina
+     * @param usuari
+     * @param material
+     * @param dataSolicitud
+     * @param duradaHores
+     * @param quantitatMaterial
+     */
     public Treball(String codi, Maquina maquina, Usuari usuari, String material, LocalDateTime dataSolicitud,
         double duradaHores, double quantitatMaterial)
         {
@@ -30,31 +40,66 @@ public class Treball {
     }
 
     /* Getters */
+    /**
+     * @return El codi del treball.
+     */
     public String getCodi(){
         return codi;
     }
+
+    /**
+     * @return La màquina del treball.
+     */
     public Maquina getMaquina(){
         return maquina;
     }
+
+    /**
+     * @return L'usuari del treball.
+     */
     public Usuari getUsuari(){
         return usuari;
     }
+
+    /**
+     * @return El material del treball.
+     */
     public String getMaterial(){
         return material;
     }
+
+    /**
+     * @return La data de sol·licitud.
+     */
     public LocalDateTime getDataSolicitud(){
         return dataSolicitud;
     }
+
+    /**
+     * @return La durada en hores.
+     */
     public double getDuradaHores(){
         return duradaHores;
     }
+
+    /**
+     * @return La quantitat de material.
+     */
     public double getQuantitatMaterial(){
         return quantitatMaterial;
     }
+
+    /**
+     * @return L'estat del treball.
+     */
     public String getEstat(){
         return estat;
     }
+
+    /**
+     * @return La data de finalització o null.
+     */
     public LocalDateTime getDataFinal(){
         return dataFinal;
-    }    
+    }
 }
