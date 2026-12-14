@@ -129,7 +129,7 @@ public class LlistaMaquines{
                 String codi = camps[1];
                 String model = camps[2];
                 String laboratori = camps[3];
-                if(camps.length >= 4 || linia.isEmpty()){
+                if(camps.length < 6 || linia.isEmpty()){
                     throw new ArrayIndexOutOfBoundsException("La linia no te els camps nesesaris o esta buida."); 
                 }
 
@@ -231,14 +231,14 @@ public class LlistaMaquines{
         int comptador = 0;
 
         for (int i = 0; i < numMaquines; i++) {
-            if ((maquines[i].getLaboratori() == Laboratori)) {
+            if ((maquines[i].getLaboratori().equalsIgnoreCase(Laboratori))) {
                 comptador++;
             }
         }
         Maquina[] resultat = new Maquina[comptador];
         int index = 0;
         for (int i = 0; i < numMaquines; i++) {
-            if ((maquines[i].getLaboratori() == Laboratori)) {
+            if ((maquines[i].getLaboratori().equalsIgnoreCase(Laboratori))) {
                 resultat[index] = maquines[i];
                 index++;
             }
@@ -284,6 +284,34 @@ public class LlistaMaquines{
         } 
 
     }
+
+    /**
+     * Metode per obtenir totes les maquines de la llista
+     * 
+     * @return Array amb totes les maquines
+     */
+    public Maquina[] obtenirTotesMaquineMaquinas() {
+        Maquina[] totes = new Maquina[numMaquines];
+        for (int i = 0; i < numMaquines; i++) {
+            totes[i] = maquines[i];
+        }
+        return totes;
+    }
+
+    /**
+     * Buscar una maquina de la llista amb la  posicio
+     * 
+     * @param posicio posicio del array a buscar
+     * @return la maquina ubicada a la posicio
+     */
+    public Maquina getMaquina(int posicio) {
+        Maquina maquina = null;
+        if (posicio >= 0 && posicio < numMaquines) {
+            maquina = maquines[posicio];
+        }
+        return maquina;
+    }
+      
  
 
 
