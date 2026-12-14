@@ -77,9 +77,13 @@ public class TalladoraLaser extends Maquina{
         return cost;
 
     }
-
+    @Override 
     public boolean suportaMaterial(String material) {
         return material != null && material.trim().equalsIgnoreCase("cap");
+    }
+    @Override
+    public boolean dinsLimits(double duradaHores, double quantitatMaterial) {
+        return duradaHores > 0 && duradaHores <= 2.0 && quantitatMaterial == 0;
     }
 
 }

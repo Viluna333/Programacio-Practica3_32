@@ -135,8 +135,6 @@ public class Main {
                 System.out.println("Error: Has d'introduir un número vàlid.");
             } catch (DateTimeParseException e) {
                 System.out.println("Error: Format de data/hora incorrecte (usa dd/MM/yyyy HH:mm).");
-            } catch (TallerException e) {
-                System.out.println("Error de gestió del taller: " + e.getMessage());
             } catch (Exception e) {
                 System.out.println("Error inesperat: " + e.getMessage());
             }

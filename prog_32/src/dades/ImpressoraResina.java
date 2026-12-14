@@ -73,9 +73,15 @@ public class ImpressoraResina extends Maquina{
 
         return cost;
     }
-    
+
+    @Override 
     public boolean suportaMaterial(String material) {
         return material != null && material.trim().equalsIgnoreCase("resina");
+    }
+    
+    @Override
+    public boolean dinsLimits(double duradaHores, double quantitatMaterial) {
+        return duradaHores > 0 && duradaHores <= 12.0 && quantitatMaterial > 0 && quantitatMaterial <= this.capacitat_tanc_ml;
     }
 
 }
