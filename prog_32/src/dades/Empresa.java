@@ -3,6 +3,8 @@ package dades;
 public class Empresa extends Usuari{
     private String cif;
     private String personaContacte;
+    private static final double RECARREC = 1.30;
+    private static final int LIMIT_TREBALLS = 3;
 
     /**
      * Constructor d'Empresa.
@@ -31,7 +33,7 @@ public class Empresa extends Usuari{
      */
     @Override
     public int getMaxTreballsPendents() {
-        return 3;
+        return LIMIT_TREBALLS;
     }
 
     /**
@@ -39,7 +41,7 @@ public class Empresa extends Usuari{
      */
     @Override
     public double calcularImportFinal(double costUsBase) {
-        double res = costUsBase * 1.30;
+        double res = costUsBase * RECARREC;
         return res;
     }
 

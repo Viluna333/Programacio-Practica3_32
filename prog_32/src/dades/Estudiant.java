@@ -3,8 +3,9 @@ package dades;
 public class Estudiant extends Usuari{
     private String ensenyament;
     private int anyInici;
-    private static double DESCOMPTE = 0.50;
-    private static int LIMIT_TREBALLS = 2;
+    private static final double DESCOMPTE = 0.50;
+    private static final int LIMIT_TREBALLS = 2;
+
 
     /**
      * Constructor d'Estudiant.
@@ -20,6 +21,14 @@ public class Estudiant extends Usuari{
         this.anyInici = anyInici;
     }
 
+    public String getEnsenyament() {
+        return ensenyament;
+    }
+
+    public int getAnyInici() {
+        return anyInici;
+    }
+    
     /**
      * Els estudiants poden tenir com a màxim 2 treballs pendents o en curs.
      */
