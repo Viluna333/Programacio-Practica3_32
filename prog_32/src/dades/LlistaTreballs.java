@@ -29,7 +29,7 @@ public class LlistaTreballs {
      *
      * @return Quantitat d'elements actuals.
      */
-    public int getNumElements() {
+    public int getNElem() {
         return numElements;
     }
 
