@@ -21,8 +21,11 @@ public class ImpressoraResina extends Maquina{
      */
     public ImpressoraResina(String codi ,String model,String laboratori, double capacitat_tanc_ml, double resolucio_micres){
         super(codi, model, laboratori);
-        if(capacitat_tanc_ml <= 0 || resolucio_micres <= 0){
-            throw new IllegalArgumentException("Valor d'arguments erronis" + capacitat_tanc_ml + resolucio_micres);
+        if(capacitat_tanc_ml <= 0){
+            throw new IllegalArgumentException("Valor d'argument capacitat_tanc_ml erroni");
+        }
+        if (resolucio_micres <= 0) {
+            throw new IllegalArgumentException("Valor d'argument resolucio_micres erroni" );
         }
         
         this.capacitat_tanc_ml = capacitat_tanc_ml;

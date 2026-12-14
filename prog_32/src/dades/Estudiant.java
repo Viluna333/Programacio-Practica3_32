@@ -6,6 +6,7 @@ public class Estudiant extends Usuari{
     private static final double DESCOMPTE = 0.50;
     private static final int LIMIT_TREBALLS = 2;
 
+
     /**
      * Constructor d'Estudiant.
      * @param alias Àlies únic.

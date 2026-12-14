@@ -20,9 +20,14 @@ public class TalladoraLaser extends Maquina{
      */
     public TalladoraLaser(String codi ,String model,String laboratori, double potencia_W, double amplada_treball, double profunditat_treball){
         super(codi, model, laboratori);
-        if (potencia_W <= 0 || amplada_treball <= 0 || profunditat_treball <= 0) {
-        
-            throw new IllegalArgumentException("Valor d'arguments erronis" );
+        if (potencia_W <= 0 ) {
+            throw new IllegalArgumentException("Valor d'argument potencia_W erroni" );
+        }
+        if (amplada_treball <= 0) {
+            throw new IllegalArgumentException("Valor d'argument amplada_treball erroni");
+        }
+        if (profunditat_treball <= 0) {
+            throw new IllegalArgumentException("Valor d'argument profunditat_treball erroni");
         }
         
         this.potencia_W = potencia_W;
