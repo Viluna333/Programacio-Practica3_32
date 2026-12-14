@@ -1,8 +1,9 @@
 package dades;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
-public class Treball {
+public class Treball implements Serializable {
     /* Atributs  */
     private String codi;
     private Maquina maquina;
@@ -28,6 +29,27 @@ public class Treball {
     public Treball(String codi, Maquina maquina, Usuari usuari, String material, LocalDateTime dataSolicitud,
         double duradaHores, double quantitatMaterial)
         {
+            if (codi == null || codi.trim().isEmpty()) {
+            throw new IllegalArgumentException("El codi del treball no pot estar buit.");
+            }
+            if (maquina == null) {
+                throw new IllegalArgumentException("La màquina del treball no pot ser null.");
+            }
+            if (usuari == null) {
+                throw new IllegalArgumentException("L'usuari del treball no pot ser null.");
+            }
+            if (material == null || material.trim().isEmpty()) {
+                throw new IllegalArgumentException("El material del treball no pot estar buit.");
+            }
+            if (dataSolicitud == null) {
+                throw new IllegalArgumentException("La data de sol·licitud no pot ser null.");
+            }
+            if (duradaHores <= 0) {
+                throw new IllegalArgumentException("La durada en hores ha de ser major que zero.");
+            }
+            if (quantitatMaterial < 0) {
+                throw new IllegalArgumentException("La quantitat de material no pot ser negativa.");
+            }
             this.codi = codi;
             this.maquina = maquina;
             this.usuari = usuari;
