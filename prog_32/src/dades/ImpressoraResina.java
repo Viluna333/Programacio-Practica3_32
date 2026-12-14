@@ -52,7 +52,7 @@ public class ImpressoraResina extends Maquina{
      */
     @Override
     public String aFormatFitxer() {
-        return "Resina;" + getCodi() + ";" + getModel() + ";" + getLaboratori() + ";"
+        return "RESINA;" + getCodi() + ";" + getModel() + ";" + getLaboratori() + ";"
          + this.capacitat_tanc_ml + ";" + this.resolucio_micres;
     }
 

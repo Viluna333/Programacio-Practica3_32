@@ -68,7 +68,7 @@ public class ImpressoraFilament extends Maquina{
      */
     @Override
     public String aFormatFitxer() {
-        return "Filament;" + getCodi() + ";" + getModel() + ";" + getLaboratori() + ";"
+        return "FILAMENT;" + getCodi() + ";" + getModel() + ";" + getLaboratori() + ";"
          + this.ampladaMax + ";" + this.profunditatMax + ";" + this.alcadaMax + ";" + this.diametre;
 
     }
