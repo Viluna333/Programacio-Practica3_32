@@ -112,7 +112,7 @@ public class Treball {
     public void setEstat(String nouEstat) {
         if (nouEstat != null && !nouEstat.trim().isEmpty()) {
             this.estat = nouEstat.trim();
-            if ("acabat".equalsIgnoreCase(this.estat)) {
+            if ("acabat".equals(this.estat)) {
                 if (this.dataFinal == null) {
                     this.dataFinal = LocalDateTime.now();
                 }
@@ -135,5 +135,13 @@ public class Treball {
      */
     public void acabar() {
         setEstat("acabat");
+    }
+
+    @Override
+    public String toString() {
+        return "Treball [codi = " + codi + ", maquina = " + maquina.getCodi()
+                + ", usuari = " + usuari.getAlias() + ", material = " + material
+                + ", hores = " + duradaHores + ", quantitat = " + quantitatMaterial
+                + ", estat = " + estat + "]";
     }
 }

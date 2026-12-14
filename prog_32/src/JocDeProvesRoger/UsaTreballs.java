@@ -8,13 +8,8 @@ import dades.*;
  */
 public class UsaTreballs {
 
-    /**
-     * Punt d'entrada per executar les proves.
-     *
-     * @param args Arguments d'execució.
-     */
     public static void main(String[] args) {
-        System.out.println("--- PROVES DE TREBALL I LLISTATREBALLS ---\n");
+        System.out.println("--- PROVES DE TREBALL I LLISTA TREBALLS ---\n");
 
         provarTreballs();
         provarLlista();

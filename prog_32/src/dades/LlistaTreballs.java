@@ -1,16 +1,16 @@
 package dades;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 
 /**
  * Classe que gestiona una llista de treballs mitjançant un array propi.
  */
 public class LlistaTreballs {
 
-    private Treball[] elements;
+    private Treball[] llista;
     private int numElements;
 
+    /* Constructor */
     /**
      * Inicialitza la llista amb la capacitat indicada (o 10 si no és vàlida).
      *
@@ -20,7 +20,7 @@ public class LlistaTreballs {
         if (mida <= 0) {
             mida = 10;
         }
-        this.elements = new Treball[mida];
+        this.llista = new Treball[mida];
         this.numElements = 0;
     }
 
@@ -34,15 +34,6 @@ public class LlistaTreballs {
     }
 
     /**
-     * Comprova si la llista està buida.
-     *
-     * @return true si no hi ha cap treball, false altrament.
-     */
-    public boolean estaBuida() {
-        return numElements == 0;
-    }
-
-    /**
      * Retorna el treball de la posició indicada.
      *
      * @param index Posició dins la llista.
@@ -51,7 +42,7 @@ public class LlistaTreballs {
     public Treball getTreball(int index) {
         Treball trobat = null;
         if (index >= 0 && index < numElements) {
-            trobat = elements[index];
+            trobat = llista[index];
         }
         return trobat;
     }
@@ -63,14 +54,14 @@ public class LlistaTreballs {
      */
     public void afegir(Treball treball) {
         if (treball != null) {
-            if (numElements == elements.length) {
-                Treball[] nouArray = new Treball[elements.length * 2];
+            if (numElements == llista.length) {
+                Treball[] nouArray = new Treball[llista.length * 2];
                 for (int i = 0; i < numElements; i++) {
-                    nouArray[i] = elements[i];
+                    nouArray[i] = llista[i];
                 }
-                elements = nouArray;
+                llista = nouArray;
             }
-            elements[numElements] = treball;
+            llista[numElements] = treball;
             numElements++;
         }
     }
@@ -85,8 +76,8 @@ public class LlistaTreballs {
         Treball resultat = null;
         if (codi != null) {
             for (int i = 0; i < numElements; i++) {
-                if (resultat == null && elements[i] != null && codi.equalsIgnoreCase(elements[i].getCodi())) {
-                    resultat = elements[i];
+                if (resultat == null && llista[i] != null && codi.equalsIgnoreCase(llista[i].getCodi())) {
+                    resultat = llista[i];
                 }
             }
         }
@@ -103,7 +94,7 @@ public class LlistaTreballs {
         int total = 0;
         if (aliasUsuari != null) {
             for (int i = 0; i < numElements; i++) {
-                Treball t = elements[i];
+                Treball t = llista[i];
                 if (t != null && t.getUsuari() != null
                         && aliasUsuari.equalsIgnoreCase(t.getUsuari().getAlias())) {
                     String estat = t.getEstat();
@@ -126,7 +117,7 @@ public class LlistaTreballs {
         double hores = 0.0;
         if (aliasUsuari != null) {
             for (int i = 0; i < numElements; i++) {
-                Treball t = elements[i];
+                Treball t = llista[i];
                 if (t != null && t.getUsuari() != null
                         && aliasUsuari.equalsIgnoreCase(t.getUsuari().getAlias())) {
                     hores += t.getDuradaHores();
@@ -146,7 +137,7 @@ public class LlistaTreballs {
         double horesEspera = 0.0;
         if (codiMaquina != null) {
             for (int i = 0; i < numElements; i++) {
-                Treball t = elements[i];
+                Treball t = llista[i];
                 if (t != null && t.getMaquina() != null
                         && codiMaquina.equalsIgnoreCase(t.getMaquina().getCodi())) {
                     String estat = t.getEstat();
@@ -169,7 +160,7 @@ public class LlistaTreballs {
         Treball actualEnCurs = null;
         if (codiMaquina != null) {
             for (int i = 0; i < numElements; i++) {
-                Treball t = elements[i];
+                Treball t = llista[i];
                 if (actualEnCurs == null && t != null && t.getMaquina() != null
                         && codiMaquina.equalsIgnoreCase(t.getMaquina().getCodi())
                         && "en curs".equalsIgnoreCase(t.getEstat())) {
@@ -190,7 +181,7 @@ public class LlistaTreballs {
         Treball seguent = null;
         if (codiMaquina != null) {
             for (int i = 0; i < numElements; i++) {
-                Treball t = elements[i];
+                Treball t = llista[i];
                 if (seguent == null && t != null && t.getMaquina() != null
                         && codiMaquina.equalsIgnoreCase(t.getMaquina().getCodi())
                         && "pendent".equalsIgnoreCase(t.getEstat())) {
@@ -208,12 +199,13 @@ public class LlistaTreballs {
      * @param dataActual Data i hora de referència.
      * @return Nombre de dies (mínim 0).
      */
-    public long diesEspera(Treball treball, LocalDateTime dataActual) {
-        long dies = 0;
+    public int diesEspera(Treball treball, LocalDateTime dataActual) {
+        int dies = 0;
         if (treball != null && treball.getDataSolicitud() != null && dataActual != null) {
-            long diferencia = ChronoUnit.DAYS.between(treball.getDataSolicitud(), dataActual);
-            if (diferencia > 0) {
-                dies = diferencia;
+            LocalDateTime dataAux = treball.getDataSolicitud().plusDays(1);
+            while (!dataAux.isAfter(dataActual)) {
+                dies++;
+                dataAux = dataAux.plusDays(1);
             }
         }
         return dies;
@@ -229,7 +221,7 @@ public class LlistaTreballs {
         LlistaTreballs filtrada = new LlistaTreballs(numElements > 0 ? numElements : 1);
         if (estat != null) {
             for (int i = 0; i < numElements; i++) {
-                Treball t = elements[i];
+                Treball t = llista[i];
                 if (t != null && estat.equalsIgnoreCase(t.getEstat())) {
                     filtrada.afegir(t);
                 }
@@ -248,30 +240,9 @@ public class LlistaTreballs {
         LlistaTreballs filtrada = new LlistaTreballs(numElements > 0 ? numElements : 1);
         if (aliasUsuari != null) {
             for (int i = 0; i < numElements; i++) {
-                Treball t = elements[i];
+                Treball t = llista[i];
                 if (t != null && t.getUsuari() != null
                         && aliasUsuari.equalsIgnoreCase(t.getUsuari().getAlias())) {
-                    filtrada.afegir(t);
-                }
-            }
-        }
-        return filtrada;
-    }
-
-    /**
-     * Filtra els treballs en estat "pendent" d'un usuari.
-     *
-     * @param aliasUsuari Àlies de l'usuari.
-     * @return Nova LlistaTreballs amb els pendents de l'usuari.
-     */
-    public LlistaTreballs filtrarPendentsUsuari(String aliasUsuari) {
-        LlistaTreballs filtrada = new LlistaTreballs(numElements > 0 ? numElements : 1);
-        if (aliasUsuari != null) {
-            for (int i = 0; i < numElements; i++) {
-                Treball t = elements[i];
-                if (t != null && t.getUsuari() != null
-                        && aliasUsuari.equalsIgnoreCase(t.getUsuari().getAlias())
-                        && "pendent".equalsIgnoreCase(t.getEstat())) {
                     filtrada.afegir(t);
                 }
             }
@@ -289,7 +260,7 @@ public class LlistaTreballs {
         LlistaTreballs filtrada = new LlistaTreballs(numElements > 0 ? numElements : 1);
         if (codiMaquina != null) {
             for (int i = 0; i < numElements; i++) {
-                Treball t = elements[i];
+                Treball t = llista[i];
                 if (t != null && t.getMaquina() != null
                         && codiMaquina.equalsIgnoreCase(t.getMaquina().getCodi())) {
                     filtrada.afegir(t);
@@ -311,7 +282,7 @@ public class LlistaTreballs {
         LlistaTreballs filtrada = new LlistaTreballs(numElements > 0 ? numElements : 1);
         if (aliasUsuari != null) {
             for (int i = 0; i < numElements; i++) {
-                Treball t = elements[i];
+                Treball t = llista[i];
                 if (t != null && t.getUsuari() != null
                         && aliasUsuari.equalsIgnoreCase(t.getUsuari().getAlias())
                         && "acabat".equalsIgnoreCase(t.getEstat())) {
@@ -336,7 +307,7 @@ public class LlistaTreballs {
         LlistaTreballs filtrada = new LlistaTreballs(numElements > 0 ? numElements : 1);
         if (inici != null && fi != null && !fi.isBefore(inici)) {
             for (int i = 0; i < numElements; i++) {
-                Treball t = elements[i];
+                Treball t = llista[i];
                 if (t != null) {
                     LocalDateTime data = (t.getDataFinal() != null) ? t.getDataFinal() : t.getDataSolicitud();
                     if (data != null && !data.isBefore(inici) && !data.isAfter(fi)) {
@@ -359,15 +330,15 @@ public class LlistaTreballs {
         if (codi != null) {
             int pos = -1;
             for (int i = 0; i < numElements; i++) {
-                if (pos == -1 && elements[i] != null && codi.equalsIgnoreCase(elements[i].getCodi())) {
+                if (pos == -1 && llista[i] != null && codi.equalsIgnoreCase(llista[i].getCodi())) {
                     pos = i;
                 }
             }
             if (pos != -1) {
                 for (int j = pos; j < numElements - 1; j++) {
-                    elements[j] = elements[j + 1];
+                    llista[j] = llista[j + 1];
                 }
-                elements[numElements - 1] = null;
+                llista[numElements - 1] = null;
                 numElements--;
                 esborrat = true;
             }
@@ -388,8 +359,8 @@ public class LlistaTreballs {
         } else {
             text = "Llista de treballs (" + numElements + "):\n";
             for (int i = 0; i < numElements; i++) {
-                if (elements[i] != null) {
-                    text = text + " - " + elements[i].toString() + "\n";
+                if (llista[i] != null) {
+                    text = text + " - " + llista[i].toString() + "\n";
                 }
             }
         }
