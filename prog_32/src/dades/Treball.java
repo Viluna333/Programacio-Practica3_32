@@ -7,7 +7,7 @@ public class Treball {
     private String codi;
     private Maquina maquina;
     private Usuari usuari;
-    private String material;/* Innecesari */
+    private String material;
     private LocalDateTime dataSolicitud;
     private double duradaHores;
     private double quantitatMaterial;
@@ -60,12 +60,11 @@ public class Treball {
     public Usuari getUsuari(){
         return usuari;
     }
-
     /**
-     * @return El material del treball.
+     * @return Tipus de material del treball.
      */
-    public String getMaterial(){
-        return material;
+    public String getMaterial() {
+    return material;
     }
 
     /**
@@ -101,5 +100,40 @@ public class Treball {
      */
     public LocalDateTime getDataFinal(){
         return dataFinal;
+    }
+
+    /* Setters */
+    /**
+     * Modifica l'estat del treball ("pendent", "en curs" o "acabat") i
+     * assigna dataFinal quan passa a "acabat".
+     *
+     * @param nouEstat Nou estat del treball.
+     */
+    public void setEstat(String nouEstat) {
+        if (nouEstat != null && !nouEstat.trim().isEmpty()) {
+            this.estat = nouEstat.trim();
+            if ("acabat".equalsIgnoreCase(this.estat)) {
+                if (this.dataFinal == null) {
+                    this.dataFinal = LocalDateTime.now();
+                }
+            } 
+            else {
+                this.dataFinal = null;
+            }
+        }
+    }
+
+    /**
+     * Passa el treball a estat "en curs".
+     */
+    public void posarEnCurs() {
+        setEstat("en curs");
+    }
+
+    /**
+     * Marca el treball com a "acabat".
+     */
+    public void acabar() {
+        setEstat("acabat");
     }
 }
