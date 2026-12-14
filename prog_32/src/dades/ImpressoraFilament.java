@@ -50,6 +50,13 @@ public class ImpressoraFilament extends Maquina{
     public double getalcadaMax(){return this.alcadaMax;}
     public double getdiametre(){return this.diametre;}
 
+    /*
+    *Retorna el tipus de la maquina
+    */
+    @Override
+    public String getTipus() {
+        return "FILAMENT";
+    }
     /**    
      * toString() de ImpressoraFilament que mostra el contingut de la maquina especifica i els general
      * 

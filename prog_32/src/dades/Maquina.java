@@ -35,6 +35,8 @@ public abstract class Maquina{
     public String getModel() {return model;}
     public String getLaboratori() {return laboratori;}
 
+    public abstract String getTipus();
+
 
     @Override 
     public String toString(){
@@ -57,5 +59,6 @@ public abstract class Maquina{
      * @return retorna un String amb el format per carregar en un document
      */
     public abstract String aFormatFitxer();
+    
 
 }
