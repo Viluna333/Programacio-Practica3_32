@@ -28,6 +28,7 @@ public class Main {
     private static final Scanner teclat = new Scanner(System.in);
 
     public static void main(String[] args) {
+        
         LlistaUsuaris usuaris = new LlistaUsuaris();
         LlistaMaquines maquines = new LlistaMaquines();
         LlistaTreballs treballs = new LlistaTreballs();
