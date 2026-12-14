@@ -3,8 +3,8 @@ package dades;
 public class Investigador extends Usuari{
     private String departament;
     private String codiProjecte;
-    private static double DESCOMPTE = 1;
-    private static int LIMIT_TREBALLS = 5;
+    private static final double DESCOMPTE = 1;
+    private static final int LIMIT_TREBALLS = 5;
 
     /**
      * Constructor d'Investigador.

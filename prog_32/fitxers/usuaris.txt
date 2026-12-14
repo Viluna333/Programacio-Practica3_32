@@ -1,0 +1,6 @@
+ESTUDIANT;arnau;Arnau Sellwood;arnau.sellwood@estudiants.urv.cat;Enginyeria Informatica;2025
+ESTUDIANT;alvaro;Alvaro Vian;alvaro.vian@estudiants.urv.cat;Enginyeria Informatica;2025
+INVESTIGADOR;mserra;Marta Serra;marta.serra@urv.cat;DEIM;PROJ-2026-01
+INVESTIGADOR;jpuig;Jordi Puig;jordi.puig@urv.cat;DEEEA;PROJ-2026-04
+EMPRESA;techsol;Tech Solutions SL;info@techsol.com;B12345678;Joan Garcia
+EMPRESA;bionova;BioNova Labs;contacte@bionova.cat;A87654321;Laura Vidal

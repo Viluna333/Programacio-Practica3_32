@@ -21,6 +21,14 @@ public class Estudiant extends Usuari{
         this.anyInici = anyInici;
     }
 
+    public String getEnsenyament() {
+        return ensenyament;
+    }
+
+    public int getAnyInici() {
+        return anyInici;
+    }
+    
     /**
      * Els estudiants poden tenir com a màxim 2 treballs pendents o en curs.
      */

@@ -5,6 +5,12 @@ public abstract class Usuari {
     private String nom;
     private String correu;
 
+    /**
+     * Constructor de la classe abstracta Usuari.
+     * @param alias Àlies únic que identifica l'usuari al taller.
+     * @param nom Nom real de l'usuari.
+     * @param correu Correu electrònic de contacte.
+     */
     public Usuari(String alias, String nom, String correu){
         this.alias = alias;
         this.nom = nom;

@@ -1,0 +1,3 @@
+EMPRESA;acme;Acme Corp;info@acme.com;B99887766;Pere Pons
+INVESTIGADOR;mserra;Marta Serra;marta@urv.cat;DEIM;PROJ-01
+ESTUDIANT;zoe;Zoe Martinez;zoe@estudiants.urv.cat;Biotecnologia;2025

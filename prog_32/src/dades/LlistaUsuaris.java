@@ -7,58 +7,114 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.Scanner;
 
-public class LlistaUsuaris{
+/**
+ * Classe contenidora que gestiona la llista d'usuaris ordenada alfabèticament per àlies.
+ */
+public class LlistaUsuaris {
     private Usuari[] usuaris;
     private int numUsuaris;
 
+    /**
+     * Constructor que inicialitza la llista a partir d'un array existent.
+     * @param usuaris Array d'usuaris inicial.
+     * @param numUsuaris Nombre d'elements reals dins l'array.
+     */
     public LlistaUsuaris(Usuari[] usuaris, int numUsuaris) {
+        if (numUsuaris < 0 || usuaris == null || numUsuaris > usuaris.length) {
+            throw new IllegalArgumentException("Valor d'arguments erronis.");
+        }
         this.usuaris = usuaris;
         this.numUsuaris = numUsuaris;
     }
 
-        public Usuari buscarUsuari(String alias){
-            int min = 0;
-            int max = numUsuaris - 1;
-            int mig;
-            Usuari trobat = null;
-
-            while (min <= max && trobat == null){
-                mig = (min + max) / 2;
-                int comparacio = usuaris[mig].getAlias().compareToIgnoreCase(alias);
-                if (comparacio == 0){
-                    trobat = usuaris[mig];
-                } else if (comparacio < 0) {
-                    min = mig + 1;
-                } else {
-                    max = mig - 1;
-                }
-            }
-
-            return trobat;
+    /**
+     * Constructor que inicialitza la llista d'usuaris buida amb una capacitat màxima.
+     * @param capacitat Nombre màxim d'usuaris que pot emmagatzemar la llista.
+     */
+    public LlistaUsuaris(int capacitat) {
+        if (capacitat <= 0) {
+            throw new IllegalArgumentException("La capacitat ha de ser superior a 0.");
         }
+        this.usuaris = new Usuari[capacitat];
+        this.numUsuaris = 0;
+    }
+
+    /**
+     * Retorna el nombre d'usuaris registrats actualment a la llista.
+     * @return Nombre d'usuaris.
+     */
+    public int getNumUsuaris() {
+        return numUsuaris;
+    }
+
+    /**
+     * Retorna l'usuari que ocupa una posició concreta a la llista.
+     * @param posicio Índex de l'usuari dins de l'array (de 0 a numUsuaris - 1).
+     * @return L'objecte Usuari en aquella posició, o null si l'índex no és vàlid.
+     */
+    public Usuari getUsuari(int posicio) {
+        Usuari u = null;
+        if (posicio >= 0 && posicio < numUsuaris) {
+            u = usuaris[posicio];
+        }
+        return u;
+    }
+
+    /**
+     * Cerca un usuari a la llista pel seu àlies mitjançant cerca binària.
+     * @param alias Àlies únic de l'usuari a cercar.
+     * @return L'objecte Usuari trobat, o null si no existeix a la llista.
+     */
+    public Usuari buscarUsuari(String alias) {
+        if (alias == null) {
+            throw new IllegalArgumentException("L'àlies a cercar no pot ser null.");
+        }
+
+        int min = 0;
+        int max = numUsuaris - 1;
+        int mig;
+        Usuari trobat = null;
+
+        while (min <= max && trobat == null) {
+            mig = (min + max) / 2;
+            int comparacio = usuaris[mig].getAlias().compareToIgnoreCase(alias);
+            if (comparacio == 0) {
+                trobat = usuaris[mig];
+            } else if (comparacio < 0) {
+                min = mig + 1;
+            } else {
+                max = mig - 1;
+            }
+        }
+
+        return trobat;
+    }
 
     /**
      * Afegeix un nou usuari a la llista mantenint l'ordre alfabètic pel seu àlies.
      * @param u Usuari a afegir.
-     * @return true si s'ha pogut afegir, false si ja existeix o la llista està plena.
+     * @throws LlistaPlenaException Si l'array ha assolit la seva capacitat màxima.
+     * @throws ElementRepetitException Si ja existeix un usuari amb el mateix àlies.
      */
-    public boolean afegirUsuari(Usuari u) {
-        boolean afegit = false;
-
-        if (numUsuaris < usuaris.length && buscarUsuari(u.getAlias()) == null) {
-            int i = numUsuaris - 1;
-
-            while (i >= 0 && usuaris[i].getAlias().compareToIgnoreCase(u.getAlias()) > 0) {
-                usuaris[i + 1] = usuaris[i];
-                i--;
-            }
-
-            usuaris[i + 1] = u;
-            numUsuaris++;
-            afegit = true;
+    public void afegirUsuari(Usuari u) throws LlistaPlenaException, ElementRepetitException {
+        if (u == null || u.getAlias() == null) {
+            throw new IllegalArgumentException("L'usuari o el seu àlies no poden ser null.");
+        }
+        if (numUsuaris >= usuaris.length) {
+            throw new LlistaPlenaException("No es pot afegir l'usuari, la llista està plena.");
+        }
+        if (buscarUsuari(u.getAlias()) != null) {
+            throw new ElementRepetitException("Ja existeix un usuari amb l'àlies: " + u.getAlias());
         }
 
-        return afegit;
+        int i = numUsuaris - 1;
+        while (i >= 0 && usuaris[i].getAlias().compareToIgnoreCase(u.getAlias()) > 0) {
+            usuaris[i + 1] = usuaris[i];
+            i--;
+        }
+
+        usuaris[i + 1] = u;
+        numUsuaris++;
     }
 
     /**
@@ -67,6 +123,9 @@ public class LlistaUsuaris{
      * @return true si s'ha guardat correctament, false si hi ha hagut algun error d'E/S.
      */
     public boolean guardarFitxer(String nomFitxer) {
+        if (nomFitxer == null) {
+            throw new IllegalArgumentException("El nom del fitxer és erroni.");
+        }
         boolean exit = false;
 
         try (PrintWriter pw = new PrintWriter(new FileWriter(nomFitxer))) {
@@ -81,18 +140,17 @@ public class LlistaUsuaris{
         return exit;
     }
 
-    public LlistaUsuaris(int capacitat) {
-        this.usuaris = new Usuari[capacitat];
-        this.numUsuaris = 0;
-    }
-
     /**
      * Llegeix les dades del fitxer de text i inicialitza la llista d'usuaris a memòria.
      * @param nomFitxer Camí o nom del fitxer (ex: "fitxers/usuaris.txt").
-     * @return true si s'ha pogut carregar correctament, false si no s'ha trobat el fitxer o hi ha hagut un error.
+     * @throws FileNotFoundException Si no es troba el fitxer especificat.
+     * @throws LlistaPlenaException Si el fitxer conté més usuaris que la capacitat de la llista.
+     * @throws ElementRepetitException Si el fitxer conté àlies duplicats.
      */
-    public boolean carregarFitxer(String nomFitxer) {
-        boolean exit = false;
+    public void carregarFitxer(String nomFitxer) throws FileNotFoundException, LlistaPlenaException, ElementRepetitException {
+        if (nomFitxer == null || nomFitxer.trim().isEmpty()) {
+            throw new IllegalArgumentException("El nom del fitxer és erroni.");
+        }
 
         try (Scanner fileScanner = new Scanner(new File(nomFitxer))) {
             while (fileScanner.hasNextLine()) {
@@ -100,48 +158,60 @@ public class LlistaUsuaris{
 
                 if (!linia.isEmpty()) {
                     String[] camps = linia.split(";");
-                    String tipus = camps[0];
-                    String alias = camps[1];
-                    String nom = camps[2];
-                    String correu = camps[3];
+                    if (camps.length >= 6) {
+                        String tipus = camps[0];
+                        String alias = camps[1];
+                        String nom = camps[2];
+                        String correu = camps[3];
 
-                    Usuari nouUsuari = null;
+                        Usuari nouUsuari = null;
 
-                    if (tipus.equalsIgnoreCase("ESTUDIANT")) {
-                        String ensenyament = camps[4];
-                        int anyInici = Integer.parseInt(camps[5]);
-                        nouUsuari = new Estudiant(alias, nom, correu, ensenyament, anyInici);
-                    } else if (tipus.equalsIgnoreCase("INVESTIGADOR")) {
-                        String departament = camps[4];
-                        String codiProjecte = camps[5];
-                        nouUsuari = new Investigador(alias, nom, correu, departament, codiProjecte);
-                    } else if (tipus.equalsIgnoreCase("EMPRESA")) {
-                        String cif = camps[4];
-                        String personaContacte = camps[5];
-                        nouUsuari = new Empresa(alias, nom, correu, cif, personaContacte);
-                    }
+                        if (tipus.equalsIgnoreCase("ESTUDIANT")) {
+                            String ensenyament = camps[4];
+                            int anyInici = Integer.parseInt(camps[5]);
+                            nouUsuari = new Estudiant(alias, nom, correu, ensenyament, anyInici);
+                        } else if (tipus.equalsIgnoreCase("INVESTIGADOR")) {
+                            String departament = camps[4];
+                            String codiProjecte = camps[5];
+                            nouUsuari = new Investigador(alias, nom, correu, departament, codiProjecte);
+                        } else if (tipus.equalsIgnoreCase("EMPRESA")) {
+                            String cif = camps[4];
+                            String personaContacte = camps[5];
+                            nouUsuari = new Empresa(alias, nom, correu, cif, personaContacte);
+                        }
 
-                    if (nouUsuari != null) {
-                        afegirUsuari(nouUsuari);
+                        if (nouUsuari != null) {
+                            afegirUsuari(nouUsuari);
+                        }
                     }
                 }
             }
-            exit = true;
-        } catch (FileNotFoundException e) {
-            System.err.println("Fitxer d'usuaris no trobat: " + e.getMessage());
         } catch (NumberFormatException e) {
-            System.err.println("Error de format numèric en carregar l'any d'inici de l'estudiant: " + e.getMessage());
+            System.err.println("Error de format numèric en carregar l'any d'inici: " + e.getMessage());
         }
-
-        return exit;
     }
-    
+
+    /**
+     * Retorna un array ajustat amb tots els usuaris registrats a la llista.
+     * @return Array d'objectes Usuari sense posicions buides.
+     */
+    public Usuari[] obtenirTotsUsuaris() {
+        Usuari[] tots = new Usuari[numUsuaris];
+        for (int i = 0; i < numUsuaris; i++) {
+            tots[i] = usuaris[i];
+        }
+        return tots;
+    }
+
     /**
      * Retorna un array amb els usuaris d'un tipus concret (ESTUDIANT, INVESTIGADOR o EMPRESA).
      * @param tipus Cadena que indica el tipus d'usuari a filtrar.
      * @return Array d'objectes Usuari del tipus demanat.
      */
     public Usuari[] obtenirUsuarisPerTipus(String tipus) {
+        if (tipus == null) {
+            throw new IllegalArgumentException("El tipus no pot ser null.");
+        }
         int comptador = 0;
 
         for (int i = 0; i < numUsuaris; i++) {
@@ -163,7 +233,10 @@ public class LlistaUsuaris{
     }
 
     /**
-     * Mètode auxiliar privat per comprovar la classe d'una instància d'Usuari.
+     * Mètode auxiliar privat per comprovar el tipus real d'una instància d'Usuari.
+     * @param u Objecte Usuari a comprovar.
+     * @param tipus Cadena amb el nom del tipus.
+     * @return true si coincideix, false en cas contrari.
      */
     private boolean compleixTipus(Usuari u, String tipus) {
         boolean coincideix = false;
@@ -178,7 +251,4 @@ public class LlistaUsuaris{
 
         return coincideix;
     }
-
-
-
 }
