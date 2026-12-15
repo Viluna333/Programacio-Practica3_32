@@ -131,6 +131,28 @@ public class LlistaTreballs implements Serializable {
         }
     }
 
+    private String obtenirAliasUsuari(Treball t) {
+        String alias = null;
+        if (t != null) {
+            alias = t.getAliasUsuari();
+            if (alias == null && t.getUsuari() != null) {
+                alias = t.getUsuari().getAlias();
+            }
+        }
+        return alias;
+    }
+
+    private String obtenirCodiMaquina(Treball t) {
+        String codi = null;
+        if (t != null) {
+            codi = t.getCodiMaquina();
+            if (codi == null && t.getMaquina() != null) {
+                codi = t.getMaquina().getCodi();
+            }
+        }
+        return codi;
+    }
+
     /**
      * Cerca un treball pel seu codi.
      *
@@ -160,8 +182,9 @@ public class LlistaTreballs implements Serializable {
         if (aliasUsuari != null) {
             for (int i = 0; i < numElements; i++) {
                 Treball t = llista[i];
-                if (t != null && t.getUsuari() != null
-                        && aliasUsuari.equalsIgnoreCase(t.getUsuari().getAlias())) {
+                String aliasTreball = obtenirAliasUsuari(t);
+                if (t != null && aliasTreball != null
+                        && aliasUsuari.equalsIgnoreCase(aliasTreball)) {
                     String estat = t.getEstat();
                     if ("pendent".equalsIgnoreCase(estat) || "en curs".equalsIgnoreCase(estat)) {
                         total++;
@@ -182,8 +205,9 @@ public class LlistaTreballs implements Serializable {
         if (codiMaquina != null) {
             for (int i = 0; i < numElements; i++) {
                 Treball t = llista[i];
-                if (t != null && t.getMaquina() != null
-                        && codiMaquina.equalsIgnoreCase(t.getMaquina().getCodi())
+                String codiTreball = obtenirCodiMaquina(t);
+                if (t != null && codiTreball != null
+                        && codiMaquina.equalsIgnoreCase(codiTreball)
                         && "pendent".equalsIgnoreCase(t.getEstat())) {
                     total++;
                 }
@@ -191,7 +215,7 @@ public class LlistaTreballs implements Serializable {
         }
         return total;
     }
-    /**
+        /**
      * Suma les hores de durada dels treballs d'un usuari.
      *
      * @param aliasUsuari Àlies de l'usuari.
@@ -202,8 +226,9 @@ public class LlistaTreballs implements Serializable {
         if (aliasUsuari != null) {
             for (int i = 0; i < numElements; i++) {
                 Treball t = llista[i];
-                if (t != null && t.getUsuari() != null
-                        && aliasUsuari.equalsIgnoreCase(t.getUsuari().getAlias())) {
+                String aliasTreball = obtenirAliasUsuari(t);
+                if (t != null && aliasTreball != null
+                        && aliasUsuari.equalsIgnoreCase(aliasTreball)) {
                     hores += t.getDuradaHores();
                 }
             }
@@ -222,8 +247,9 @@ public class LlistaTreballs implements Serializable {
         if (codiMaquina != null) {
             for (int i = 0; i < numElements; i++) {
                 Treball t = llista[i];
-                if (t != null && t.getMaquina() != null
-                        && codiMaquina.equalsIgnoreCase(t.getMaquina().getCodi())) {
+                String codiTreball = obtenirCodiMaquina(t);
+                if (t != null && codiTreball != null
+                        && codiMaquina.equalsIgnoreCase(codiTreball)) {
                     String estat = t.getEstat();
                     if ("en curs".equalsIgnoreCase(estat) || "pendent".equalsIgnoreCase(estat)) {
                         horesEspera += t.getDuradaHores();
@@ -234,19 +260,14 @@ public class LlistaTreballs implements Serializable {
         return horesEspera;
     }
 
-    /**
-     * Retorna el treball actualment "en curs" d'una màquina.
-     *
-     * @param codiMaquina Codi de la màquina.
-     * @return El treball en curs o null si la màquina no en té cap.
-     */
     public Treball cercarEnCursMaquina(String codiMaquina) {
         Treball actualEnCurs = null;
         if (codiMaquina != null) {
             for (int i = 0; i < numElements; i++) {
                 Treball t = llista[i];
-                if (actualEnCurs == null && t != null && t.getMaquina() != null
-                        && codiMaquina.equalsIgnoreCase(t.getMaquina().getCodi())
+                String codiTreball = obtenirCodiMaquina(t);
+                if (actualEnCurs == null && t != null && codiTreball != null
+                        && codiMaquina.equalsIgnoreCase(codiTreball)
                         && "en curs".equalsIgnoreCase(t.getEstat())) {
                     actualEnCurs = t;
                 }
@@ -254,7 +275,6 @@ public class LlistaTreballs implements Serializable {
         }
         return actualEnCurs;
     }
-
     /**
      * Retorna el primer treball "pendent" d'una màquina segons l'ordre de la llista.
      *
@@ -266,8 +286,9 @@ public class LlistaTreballs implements Serializable {
         if (codiMaquina != null) {
             for (int i = 0; i < numElements; i++) {
                 Treball t = llista[i];
-                if (seguent == null && t != null && t.getMaquina() != null
-                        && codiMaquina.equalsIgnoreCase(t.getMaquina().getCodi())
+                String codiTreball = obtenirCodiMaquina(t);
+                if (seguent == null && t != null && codiTreball != null
+                        && codiMaquina.equalsIgnoreCase(codiTreball)
                         && "pendent".equalsIgnoreCase(t.getEstat())) {
                     seguent = t;
                 }
