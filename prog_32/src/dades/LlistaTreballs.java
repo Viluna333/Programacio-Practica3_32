@@ -1,71 +1,318 @@
 package dades;
 
-public class LlistaTreballs {
-    /* Atributs de llista */
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+/**
+ * Classe que gestiona una llista de treballs mitjançant un array propi.
+ */
+public class LlistaTreballs implements Serializable {
+
     private Treball[] llista;
-    private int nElem;
+    private int numElements;
 
-    public LlistaTreballs (int mida){
-        llista = new Treball[mida];
-        nElem = 0;
+    /* Constructor */
+    /**
+     * Inicialitza la llista amb capacitat per defecte de 10 elements.
+     */
+    public LlistaTreballs() {
+        this.llista = new Treball[10];
+        this.numElements = 0;
     }
-
-    public int getNElem(){
-        return nElem;
-    }
-    
-    public void afegir(Treball t) {
-        if (t != null) {
-            if (nElem == llista.length) {
-                Treball[] nova = new Treball[llista.length * 2];
-                for (int i = 0; i < nElem; i++) {
-                    nova[i] = llista[i];
-                }
-                llista = nova;
-            }
-            llista[nElem] = t;
-            nElem++;
+    /**
+     * Inicialitza la llista amb la capacitat indicada (o 10 si no és vàlida).
+     *
+     * @param mida Mida inicial de l'array.
+     */
+    public LlistaTreballs(int mida) {
+        if (mida <= 0) {
+            mida = 10;
         }
+        this.llista = new Treball[mida];
+        this.numElements = 0;
+    }
+    /**
+     * Guarda la llista completa en un fitxer serialitzat.
+     *
+     * @param nomFitxer Ruta del fitxer de destinació.
+     * @throws IOException Si hi ha un error d'entrada o sortida.
+     */
+    public void guardarFitxer(String nomFitxer) throws IOException {
+        ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(nomFitxer));
+        oos.writeObject(this);
+        oos.close();
     }
 
-    public Treball cercarPerCodi(String codi) {
+    /**
+     * Carrega una llista de treballs des d'un fitxer serialitzat.
+     *
+     * @param nomFitxer Ruta del fitxer d'origen.
+     * @return La llista carregada.
+     * @throws IOException Si hi ha un error d'entrada o sortida.
+     * @throws ClassNotFoundException Si no es troba la classe en deserialitzar.
+     */
+    public static LlistaTreballs carregarFitxer(String nomFitxer) throws IOException, ClassNotFoundException {
+        ObjectInputStream ois = new ObjectInputStream(new FileInputStream(nomFitxer));
+        LlistaTreballs carregada = (LlistaTreballs) ois.readObject();
+        ois.close();
+        return carregada;
+    }
+    /**
+     * Retorna el nombre de treballs guardats a la llista.
+     *
+     * @return Quantitat d'elements actuals.
+     */
+    public int getNElem() {
+        return numElements;
+    }
+
+    /**
+     * Retorna el treball de la posició indicada.
+     *
+     * @param index Posició dins la llista.
+     * @return El treball corresponent o null si l'índex és fora de rang.
+     */
+    public Treball getTreball(int index) {
         Treball trobat = null;
-        if (codi != null) {
-            for (int i = 0; i < nElem; i++) {
-                if (trobat == null && codi.equals(llista[i].getCodi())) {
-                    trobat = llista[i];
-                }
-            }
+        if (index >= 0 && index < numElements) {
+            trobat = llista[index];
         }
         return trobat;
     }
 
-    public boolean eliminarPerCodi(String codi) {
-        boolean eliminat = false;
-        if (codi != null) {
-            int posicio = -1;
-            for (int i = 0; i < nElem; i++) {
-                if (posicio == -1 && codi.equals(llista[i].getCodi())) {
-                    posicio = i;
+    /**
+     * Afegeix un treball a la llista i amplia l'array si cal.
+     *
+     * @param treball Treball a afegir.
+     */
+    public void afegir(Treball treball) {
+        if (treball != null) {
+            if (numElements == llista.length) {
+                Treball[] nouArray = new Treball[llista.length * 2];
+                for (int i = 0; i < numElements; i++) {
+                    nouArray[i] = llista[i];
                 }
+                llista = nouArray;
             }
-            if (posicio != -1) {
-                for (int j = posicio; j < nElem - 1; j++) {
-                    llista[j] = llista[j + 1];
+            llista[numElements] = treball;
+            numElements++;
+        }
+    }
+
+    /**
+     * Cerca un treball pel seu codi.
+     *
+     * @param codi Codi del treball.
+     * @return El treball trobat o null si no existeix.
+     */
+    public Treball cercarPerCodi(String codi) {
+        Treball resultat = null;
+        if (codi != null) {
+            for (int i = 0; i < numElements; i++) {
+                if (resultat == null && llista[i] != null && codi.equalsIgnoreCase(llista[i].getCodi())) {
+                    resultat = llista[i];
                 }
-                llista[nElem - 1] = null;
-                nElem--;
-                eliminat = true;
             }
         }
-        return eliminat;
+        return resultat;
     }
 
-    public Treball getTreball(int pos) {
-    if (pos >= 0 && pos < nElem) {
-        return llista[pos];
+    /**
+     * Compta quants treballs té un usuari en estat "pendent" o "en curs".
+     *
+     * @param aliasUsuari Àlies de l'usuari.
+     * @return Nombre de treballs pendents o en curs.
+     */
+    public int comptarPendentsOEnCursUsuari(String aliasUsuari) {
+        int total = 0;
+        if (aliasUsuari != null) {
+            for (int i = 0; i < numElements; i++) {
+                Treball t = llista[i];
+                if (t != null && t.getUsuari() != null
+                        && aliasUsuari.equalsIgnoreCase(t.getUsuari().getAlias())) {
+                    String estat = t.getEstat();
+                    if ("pendent".equalsIgnoreCase(estat) || "en curs".equalsIgnoreCase(estat)) {
+                        total++;
+                    }
+                }
+            }
+        }
+        return total;
     }
-    return null;
+    /**
+     * Compta quants treballs en estat "pendent" té assignats una màquina.
+     *
+     * @param codiMaquina Codi de la màquina.
+     * @return Nombre de treballs pendents de la màquina.
+     */
+    public int comptarPendentsMaquina(String codiMaquina) {
+        int total = 0;
+        if (codiMaquina != null) {
+            for (int i = 0; i < numElements; i++) {
+                Treball t = llista[i];
+                if (t != null && t.getMaquina() != null
+                        && codiMaquina.equalsIgnoreCase(t.getMaquina().getCodi())
+                        && "pendent".equalsIgnoreCase(t.getEstat())) {
+                    total++;
+                }
+            }
+        }
+        return total;
+    }
+    /**
+     * Suma les hores de durada dels treballs d'un usuari.
+     *
+     * @param aliasUsuari Àlies de l'usuari.
+     * @return Total d'hores acumulades.
+     */
+    public double calcularHoresUsuari(String aliasUsuari) {
+        double hores = 0.0;
+        if (aliasUsuari != null) {
+            for (int i = 0; i < numElements; i++) {
+                Treball t = llista[i];
+                if (t != null && t.getUsuari() != null
+                        && aliasUsuari.equalsIgnoreCase(t.getUsuari().getAlias())) {
+                    hores += t.getDuradaHores();
+                }
+            }
+        }
+        return hores;
     }
 
+    /**
+     * Calcula les hores d'espera acumulades en una màquina (treball en curs i pendents).
+     *
+     * @param codiMaquina Codi de la màquina.
+     * @return Hores d'espera estimades.
+     */
+    public double calcularTempsEsperaMaquina(String codiMaquina) {
+        double horesEspera = 0.0;
+        if (codiMaquina != null) {
+            for (int i = 0; i < numElements; i++) {
+                Treball t = llista[i];
+                if (t != null && t.getMaquina() != null
+                        && codiMaquina.equalsIgnoreCase(t.getMaquina().getCodi())) {
+                    String estat = t.getEstat();
+                    if ("en curs".equalsIgnoreCase(estat) || "pendent".equalsIgnoreCase(estat)) {
+                        horesEspera += t.getDuradaHores();
+                    }
+                }
+            }
+        }
+        return horesEspera;
+    }
+
+    /**
+     * Retorna el treball actualment "en curs" d'una màquina.
+     *
+     * @param codiMaquina Codi de la màquina.
+     * @return El treball en curs o null si la màquina no en té cap.
+     */
+    public Treball cercarEnCursMaquina(String codiMaquina) {
+        Treball actualEnCurs = null;
+        if (codiMaquina != null) {
+            for (int i = 0; i < numElements; i++) {
+                Treball t = llista[i];
+                if (actualEnCurs == null && t != null && t.getMaquina() != null
+                        && codiMaquina.equalsIgnoreCase(t.getMaquina().getCodi())
+                        && "en curs".equalsIgnoreCase(t.getEstat())) {
+                    actualEnCurs = t;
+                }
+            }
+        }
+        return actualEnCurs;
+    }
+
+    /**
+     * Retorna el primer treball "pendent" d'una màquina segons l'ordre de la llista.
+     *
+     * @param codiMaquina Codi de la màquina.
+     * @return El següent treball pendent o null si no n'hi ha.
+     */
+    public Treball cercarSeguentPendentMaquina(String codiMaquina) {
+        Treball seguent = null;
+        if (codiMaquina != null) {
+            for (int i = 0; i < numElements; i++) {
+                Treball t = llista[i];
+                if (seguent == null && t != null && t.getMaquina() != null
+                        && codiMaquina.equalsIgnoreCase(t.getMaquina().getCodi())
+                        && "pendent".equalsIgnoreCase(t.getEstat())) {
+                    seguent = t;
+                }
+            }
+        }
+        return seguent;
+    }
+
+    /**
+     * Calcula els dies transcorreguts des de la sol·licitud fins a la data indicada.
+     *
+     * @param treball Treball a consultar.
+     * @param dataActual Data i hora de referència.
+     * @return Nombre de dies (mínim 0).
+     */
+    public int diesEspera(Treball treball, LocalDateTime dataActual) {
+        int dies = 0;
+        if (treball != null && treball.getDataSolicitud() != null && dataActual != null) {
+            LocalDateTime dataAux = treball.getDataSolicitud().plusDays(1);
+            while (!dataAux.isAfter(dataActual)) {
+                dies++;
+                dataAux = dataAux.plusDays(1);
+            }
+        }
+        return dies;
+    }
+
+    /**
+     * Elimina el treball amb el codi indicat i compacta l'array.
+     *
+     * @param codi Codi del treball a eliminar.
+     * @return true si s'ha eliminat, false si no s'ha trobat.
+     */
+    public boolean eliminarPerCodi(String codi) {
+        boolean esborrat = false;
+        if (codi != null) {
+            int pos = -1;
+            for (int i = 0; i < numElements; i++) {
+                if (pos == -1 && llista[i] != null && codi.equalsIgnoreCase(llista[i].getCodi())) {
+                    pos = i;
+                }
+            }
+            if (pos != -1) {
+                for (int j = pos; j < numElements - 1; j++) {
+                    llista[j] = llista[j + 1];
+                }
+                llista[numElements - 1] = null;
+                numElements--;
+                esborrat = true;
+            }
+        }
+        return esborrat;
+    }
+
+    /**
+     * Retorna una representació en text dels treballs de la llista.
+     *
+     * @return Text amb el contingut de la llista.
+     */
+    @Override
+    public String toString() {
+        String text;
+        if (numElements == 0) {
+            text = "No hi ha treballs a la llista.";
+        } else {
+            text = "Llista de treballs (" + numElements + "):\n";
+            for (int i = 0; i < numElements; i++) {
+                if (llista[i] != null) {
+                    text = text + " - " + llista[i].toString() + "\n";
+                }
+            }
+        }
+        return text;
+    }
 }

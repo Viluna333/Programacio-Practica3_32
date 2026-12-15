@@ -16,6 +16,15 @@ public abstract class Maquina{
      * @param laboratori laboratori on es troba la maquina
      */
     public Maquina(String codi, String model, String laboratori) {
+        if(codi == null){
+            throw new IllegalArgumentException("Valor d'argument codi erroni");
+        }
+        if (model == null) {
+            throw new IllegalArgumentException("Valor d'argument model erroni" );
+        }
+        if (laboratori == null) {
+            throw new IllegalArgumentException("Valor d'argument laboratori erroni" );
+        }
         this.codi = codi;
         this.model = model;
         this.laboratori = laboratori;
@@ -25,6 +34,8 @@ public abstract class Maquina{
     public String getCodi() {return codi;}
     public String getModel() {return model;}
     public String getLaboratori() {return laboratori;}
+
+    public abstract String getTipus();
 
 
     @Override 
@@ -48,6 +59,7 @@ public abstract class Maquina{
      * @return retorna un String amb el format per carregar en un document
      */
     public abstract String aFormatFitxer();
+    
 
     /**
      * Comprova si la màquina suporta el material indicat per al treball

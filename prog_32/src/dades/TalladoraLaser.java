@@ -39,6 +39,13 @@ public class TalladoraLaser extends Maquina{
     public double getamplada_treball(){return this.amplada_treball;}
     public double getprofunditat_treball(){return this.profunditat_treball;}
 
+    /*
+    *Retorna el tipus de la maquina
+    */
+    @Override
+    public String getTipus() {
+        return "LASER";
+    }
     /**    
      * toString() de TalladoraLaser que mostra el contingut de la maquina especifica i els general
      * 
@@ -56,7 +63,7 @@ public class TalladoraLaser extends Maquina{
      */
     @Override
     public String aFormatFitxer() {
-        return "Laser;" + getCodi() + ";" + getModel() + ";" + getLaboratori() + ";"
+        return "LASER;" + getCodi() + ";" + getModel() + ";" + getLaboratori() + ";"
          + this.potencia_W + ";" + this.amplada_treball + ";" + this.profunditat_treball;
     }
     

@@ -35,6 +35,13 @@ public class ImpressoraResina extends Maquina{
     public double getcapacitat_tanc_ml(){return this.capacitat_tanc_ml;}
     public double getresolucio_micres(){return this.resolucio_micres;}
 
+    /*
+    *Retorna el tipus de la maquina
+    */
+    @Override
+    public String getTipus() {
+        return "RESINA";
+    }
     /**    
      * toString() de ImpressoraResina que mostra el contingut de la maquina especifica i els general
      * 
@@ -52,7 +59,7 @@ public class ImpressoraResina extends Maquina{
      */
     @Override
     public String aFormatFitxer() {
-        return "Resina;" + getCodi() + ";" + getModel() + ";" + getLaboratori() + ";"
+        return "RESINA;" + getCodi() + ";" + getModel() + ";" + getLaboratori() + ";"
          + this.capacitat_tanc_ml + ";" + this.resolucio_micres;
     }
 
