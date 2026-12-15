@@ -43,36 +43,23 @@ public class LlistaTreballs implements Serializable {
      * @throws IOException Si hi ha un error d'entrada o sortida.
      */
     public void guardarFitxer(String nomFitxer) throws IOException {
-        if (nomFitxer != null && !nomFitxer.trim().isEmpty()) {
-            ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(nomFitxer));
-            try {
-                oos.writeObject(this);
-            } finally {
-                oos.close();
-            }
-        }
+        ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(nomFitxer));
+        oos.writeObject(this);
+        oos.close();
     }
+
     /**
-     * Carrega una llista de treballs d'un fitxer serialitzat.
+     * Carrega una llista de treballs des d'un fitxer serialitzat.
      *
      * @param nomFitxer Ruta del fitxer d'origen.
-     * @return La llista carregada o una de nova si no es pot llegir.
+     * @return La llista carregada.
      * @throws IOException Si hi ha un error d'entrada o sortida.
      * @throws ClassNotFoundException Si no es troba la classe en deserialitzar.
      */
     public static LlistaTreballs carregarFitxer(String nomFitxer) throws IOException, ClassNotFoundException {
-        LlistaTreballs carregada = new LlistaTreballs();
-        if (nomFitxer != null && !nomFitxer.trim().isEmpty()) {
-            ObjectInputStream ois = new ObjectInputStream(new FileInputStream(nomFitxer));
-            try {
-                Object obj = ois.readObject();
-                if (obj instanceof LlistaTreballs) {
-                    carregada = (LlistaTreballs) obj;
-                }
-            } finally {
-                ois.close();
-            }
-        }
+        ObjectInputStream ois = new ObjectInputStream(new FileInputStream(nomFitxer));
+        LlistaTreballs carregada = (LlistaTreballs) ois.readObject();
+        ois.close();
         return carregada;
     }
     /**
@@ -134,7 +121,7 @@ public class LlistaTreballs implements Serializable {
         }
         return resultat;
     }
-    
+
     /**
      * Compta quants treballs té un usuari en estat "pendent" o "en curs".
      *
