@@ -40,7 +40,6 @@ public class Main {
 
         carregarDadesInicials(usuaris, maquines, treballs);
         iniciarInterficie(usuaris, maquines, treballs);
-        tancarAplicacio(usuaris, maquines, treballs);
     }
 
     private static void carregarDadesInicials(LlistaUsuaris usuaris, LlistaMaquines maquines, LlistaTreballs treballs) {
@@ -56,23 +55,25 @@ public class Main {
     }
 
     private static void iniciarInterficie(LlistaUsuaris usuaris, LlistaMaquines maquines, LlistaTreballs treballs) {
-        System.out.println("\n1. Menú de consola");
-        System.out.println("2. Interfície gràfica");
-        System.out.print("Tria mode d'inici (per defecte consola): ");
-        String mode = teclat.nextLine().trim();
+    System.out.println("\n1. Menú de consola");
+    System.out.println("2. Interfície gràfica");
+    System.out.print("Tria mode d'inici (per defecte consola): ");
+    String mode = teclat.nextLine().trim();
 
-        if (mode.equals("2")) {
-            javax.swing.SwingUtilities.invokeLater(new Runnable() {
-                @Override
-                public void run() {
-                    FinestraTaller finestra = new FinestraTaller(maquines, treballs);
-                    finestra.setVisible(true);
-                }
-            });
-        } else {
-            iniciarMenuConsola(usuaris, maquines, treballs);
-        }
+    if (mode.equals("2")) {
+        javax.swing.SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                FinestraTaller finestra = new FinestraTaller(maquines, treballs);
+                finestra.setDefaultCloseOperation(javax.swing.JFrame.DISPOSE_ON_CLOSE);
+                finestra.setVisible(true);
+            }
+        });
+    } else {
+        iniciarMenuConsola(usuaris, maquines, treballs);
+        tancarAplicacio(usuaris, maquines, treballs);
     }
+}
 
     private static void iniciarMenuConsola(LlistaUsuaris usuaris, LlistaMaquines maquines, LlistaTreballs treballs) {
         int opcio = 0;
@@ -102,7 +103,7 @@ public class Main {
             try {
                 usuaris.guardarFitxer(FITXER_USUARIS);
                 maquines.guardarFitxer(FITXER_MAQUINES);
-                System.out.println("Canvis guardats correctament als fitxers.");
+                System.out.println("Canvis d'usuaris i màquines guardats correctament.");
             } catch (Exception e) {
                 System.out.println("Error en guardar els fitxers: " + e.getMessage());
             }
@@ -723,7 +724,6 @@ public class Main {
     private static void opcio12TreballsPendentsPerTipus(LlistaTreballs treballs) {
         System.out.println("\n--- Treballs pendents del taller agrupats per tipus de màquina ---");
 
-        LocalDateTime ara = LocalDateTime.now();
         String[] tipusMaquines = {"filament", "resina", "laser"};
         String[] etiquetes = {"Impressores de filament", "Impressores de resina", "Talladores làser"};
 
@@ -742,7 +742,7 @@ public class Main {
                         long diesSollicitud = 0;
                         if (t.getDataSolicitud() != null) {
                             diesSollicitud = ChronoUnit.DAYS.between(
-                                    t.getDataSolicitud().toLocalDate(), ara.toLocalDate());
+                                    t.getDataSolicitud().toLocalDate(), dataHoraActual.toLocalDate());
                             if (diesSollicitud < 0) {
                                 diesSollicitud = 0;
                             }
