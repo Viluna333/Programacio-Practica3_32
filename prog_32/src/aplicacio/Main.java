@@ -38,9 +38,9 @@ public class Main {
     private static final Scanner teclat = new Scanner(System.in);
 
     public static void main(String[] args) {
-        LlistaUsuaris usuaris = new LlistaUsuaris();
-        LlistaMaquines maquines = new LlistaMaquines();
-        LlistaTreballs treballs = new LlistaTreballs();
+        LlistaUsuaris usuaris = new LlistaUsuaris(new Usuari[50], 0);
+        LlistaMaquines maquines = new LlistaMaquines(new Maquina[50], 0);
+        LlistaTreballs treballs = new LlistaTreballs(0);
 
         carregarDadesInicials(usuaris, maquines, treballs);
         iniciarInterficie(usuaris, maquines, treballs);
