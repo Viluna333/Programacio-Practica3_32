@@ -22,11 +22,13 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.Scanner;
+import javax.swing.JFrame;
+import javax.swing.SwingUtilities;
 
 public class Main {
     private static final String FITXER_USUARIS = "fitxers/usuaris.txt";
     private static final String FITXER_MAQUINES = "fitxers/maquines.txt";
-    private static final String FITXER_TREBALLS = "fitxers/treballs.txt";
+    private static final String FITXER_TREBALLS = "fitxers/treballs.dat";
     private static final DateTimeFormatter FORMAT_DATA_HORA =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
@@ -42,40 +44,59 @@ public class Main {
         iniciarInterficie(usuaris, maquines, treballs);
     }
 
-    private static void carregarDadesInicials(LlistaUsuaris usuaris, LlistaMaquines maquines, LlistaTreballs treballs) {
+    private static void carregarDadesInicials(
+            LlistaUsuaris usuaris,
+            LlistaMaquines maquines,
+            LlistaTreballs treballs) {
         try {
             usuaris.carregarFitxer(FITXER_USUARIS);
             maquines.carregarFitxer(FITXER_MAQUINES);
-            treballs.carregarFitxer(FITXER_TREBALLS, maquines, usuaris);
+
+            LlistaTreballs carregats = LlistaTreballs.carregarFitxer(FITXER_TREBALLS);
+            for (int i = 0; i < carregats.getNElem(); i++) {
+                Treball t = carregats.getTreball(i);
+                if (t != null) {
+                    Maquina m = maquines.buscarMaquina(t.getCodiMaquina());
+                    Usuari u = usuaris.buscarUsuari(t.getAliasUsuari());
+                    t.assignarReferencies(m, u);
+                    treballs.afegir(t);
+                }
+            }
         } catch (FileNotFoundException e) {
-            System.out.println("Avís: No s'ha trobat fitxer inicial (" + e.getMessage() + "). Es continua amb dades buides.");
+            System.out.println("Avís: No s'ha trobat fitxer inicial (" + e.getMessage() + "). Es continua amb les dades disponibles.");
         } catch (Exception e) {
             System.out.println("Error carregant els fitxers inicials: " + e.getMessage());
         }
     }
 
-    private static void iniciarInterficie(LlistaUsuaris usuaris, LlistaMaquines maquines, LlistaTreballs treballs) {
-    System.out.println("\n1. Menú de consola");
-    System.out.println("2. Interfície gràfica");
-    System.out.print("Tria mode d'inici (per defecte consola): ");
-    String mode = teclat.nextLine().trim();
+    private static void iniciarInterficie(
+            LlistaUsuaris usuaris,
+            LlistaMaquines maquines,
+            LlistaTreballs treballs) {
+        System.out.println("\n1. Menú de consola");
+        System.out.println("2. Interfície gràfica");
+        System.out.print("Tria mode d'inici (per defecte consola): ");
+        String mode = teclat.nextLine().trim();
 
-    if (mode.equals("2")) {
-        javax.swing.SwingUtilities.invokeLater(new Runnable() {
-            @Override
-            public void run() {
-                FinestraTaller finestra = new FinestraTaller(maquines, treballs);
-                finestra.setDefaultCloseOperation(javax.swing.JFrame.DISPOSE_ON_CLOSE);
-                finestra.setVisible(true);
-            }
-        });
-    } else {
-        iniciarMenuConsola(usuaris, maquines, treballs);
-        tancarAplicacio(usuaris, maquines, treballs);
+        if ("2".equals(mode)) {
+            SwingUtilities.invokeLater(new Runnable() {
+                @Override
+                public void run() {
+                    FinestraTaller finestra = new FinestraTaller(maquines, treballs);
+                    finestra.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+                    finestra.setVisible(true);
+                }
+            });
+        } else {
+            iniciarMenuConsola(usuaris, maquines, treballs);
+            tancarAplicacio(usuaris, maquines, treballs);
+        }
     }
-}
 
-    private static void iniciarMenuConsola(LlistaUsuaris usuaris, LlistaMaquines maquines, LlistaTreballs treballs) {
+    private static void iniciarMenuConsola(
+            LlistaUsuaris usuaris,
+            LlistaMaquines maquines,
+            LlistaTreballs treballs) {
         int opcio = 0;
         do {
             mostrarMenu();
@@ -103,7 +124,8 @@ public class Main {
             try {
                 usuaris.guardarFitxer(FITXER_USUARIS);
                 maquines.guardarFitxer(FITXER_MAQUINES);
-                System.out.println("Canvis d'usuaris i màquines guardats correctament.");
+                treballs.guardarFitxer(FITXER_TREBALLS);
+                System.out.println("Canvis guardats correctament.");
             } catch (Exception e) {
                 System.out.println("Error en guardar els fitxers: " + e.getMessage());
             }
@@ -156,7 +178,11 @@ public class Main {
         System.out.println("-------------------------------------------------------");
     }
 
-    private static void executarOpcio(int opcio, LlistaUsuaris usuaris, LlistaMaquines maquines, LlistaTreballs treballs) {
+    private static void executarOpcio(
+            int opcio,
+            LlistaUsuaris usuaris,
+            LlistaMaquines maquines,
+            LlistaTreballs treballs) {
         switch (opcio) {
             case 1:
                 opcio1IndicarDataHora();
@@ -959,7 +985,8 @@ public class Main {
                 double horesUsuari = 0.0;
                 for (int tIdx = 0; tIdx < treballs.getNElem(); tIdx++) {
                     Treball t = treballs.getTreball(tIdx);
-                    if (t != null && t.getUsuari() != null && u.getAlias() != null && u.getAlias().equalsIgnoreCase(t.getUsuari().getAlias())
+                    if (t != null && t.getUsuari() != null && u.getAlias() != null
+                            && u.getAlias().equalsIgnoreCase(t.getUsuari().getAlias())
                             && !"pendent".equalsIgnoreCase(t.getEstat())) {
                         horesUsuari += t.getDuradaHores();
                     }
