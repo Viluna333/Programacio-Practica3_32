@@ -97,6 +97,16 @@ public class ImpressoraFilament extends Maquina{
         }
         return cost;
     }
+    
+    @Override 
+    public boolean suportaMaterial(String material) {
+        return material != null && material.trim().equalsIgnoreCase("filament");
+    }
+    
+    @Override
+    public boolean dinsLimits(double duradaHores, double quantitatMaterial) {
+        return duradaHores > 0 && duradaHores <= 24.0 && quantitatMaterial > 0;
+    }
 
 
 }
