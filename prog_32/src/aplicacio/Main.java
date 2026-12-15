@@ -30,9 +30,9 @@ import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
 public class Main {
-    private static final String FITXER_USUARIS = "prog_32/fitxers/usuaris.txt";
-    private static final String FITXER_MAQUINES = "prog_32/fitxers/maquines.txt";
-    private static final String FITXER_TREBALLS = "prog_32/fitxers/treballs.txt";
+    private static final String FITXER_USUARIS = "fitxers/usuaris.txt";
+    private static final String FITXER_MAQUINES = "fitxers/maquines.txt";
+    private static final String FITXER_TREBALLS = "fitxers/treballs.txt";
     private static final DateTimeFormatter FORMAT_DATA_HORA =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 

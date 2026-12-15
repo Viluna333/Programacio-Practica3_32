@@ -297,19 +297,6 @@ public class LlistaMaquines{
     }
 
     /**
-     * Retorna un text amb la informació de totes les màquines que corresponen al tipus indicat.
-     *
-     * @param tipus tipus de màquina a filtrar
-     * @return una cadena amb les màquines trobades, o un missatge si el tipus no és vàlid o no n'hi ha cap
-     */
-    /*public String llistarPerTipus(String tipus) {
-        if (tipus == null) {
-            return "Tipus de màquina no vàlid.";
-        }
-    }
-        */
-
-    /**
      * Metode per obtenir totes les maquines de la llista
      * 
      * @return Array amb totes les maquines
