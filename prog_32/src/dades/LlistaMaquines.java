@@ -20,6 +20,19 @@ public class LlistaMaquines{
         this.maquines = maquines;
         this.numMaquines = numMaquines;
     }
+    /**
+     * Buscar una maquina de la llista amb la  posicio
+     * 
+     * @param posicio posicio del array a buscar
+     * @return la maquina ubicada a la posicio
+     */
+    public Maquina getMaquina(int posicio) {
+        Maquina maquina = null;
+        if (posicio >= 0 && posicio < numMaquines) {
+            maquina = maquines[posicio];
+        }
+        return maquina;
+    }
     //getter de el numero de elemnts
     public int getNumMaquines(){return numMaquines;}
     /**
@@ -308,17 +321,5 @@ public class LlistaMaquines{
         return totes;
     }
 
-    /**
-     * Buscar una maquina de la llista amb la  posicio
-     * 
-     * @param posicio posicio del array a buscar
-     * @return la maquina ubicada a la posicio
-     */
-    public Maquina getMaquina(int posicio) {
-        Maquina maquina = null;
-        if (posicio >= 0 && posicio < numMaquines) {
-            maquina = maquines[posicio];
-        }
-        return maquina;
-    }
+
 }
