@@ -290,6 +290,12 @@ public class LlistaUsuaris {
         return totalHores;
     }
 
+    /**
+     * Retorna un text amb la informació de tots els usuaris que corresponen al tipus indicat
+     *
+     * @param tipus tipus d'usuari a filtrar (per exemple, estudiant, investigador o empresa)
+     * @return una cadena amb la representació dels usuaris trobats, o un missatge si el tipus no és vàlid o no n'hi ha cap
+     */
     public String llistarPerTipus(String tipus) {
         if (tipus == null) {
             return "Tipus d'usuari no vàlid.";

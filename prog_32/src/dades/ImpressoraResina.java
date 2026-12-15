@@ -81,11 +81,24 @@ public class ImpressoraResina extends Maquina{
         return cost;
     }
 
+    /**
+     * Comprova si la impressora de resina admet el material indicat.
+     *
+     * @param material nom del material sol·licitat per al treball
+     * @return si el material no és nul i equival a "resina"
+     */
     @Override 
     public boolean suportaMaterial(String material) {
         return material != null && material.trim().equalsIgnoreCase("resina");
     }
     
+    /**
+     * Comprova si la durada i la quantitat de resina estan dins dels límits permesos per la impressora.
+     *
+     * @param duradaHores durada estimada del treball en hores
+     * @param quantitatMaterial quantitat de resina requerida en ml
+     * @return si es compleixen tots els límits
+     */
     @Override
     public boolean dinsLimits(double duradaHores, double quantitatMaterial) {
         return duradaHores > 0 && duradaHores <= 12.0 && quantitatMaterial > 0 && quantitatMaterial <= this.capacitat_tanc_ml;

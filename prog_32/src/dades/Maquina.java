@@ -61,7 +61,20 @@ public abstract class Maquina{
     public abstract String aFormatFitxer();
     
 
-
+    /**
+     * Comprova si la màquina suporta el material indicat per al treball
+     *
+     * @param material nom del material a comprovar
+     * @return si el material és compatible amb la màquina
+     */
     public abstract boolean suportaMaterial(String material);
+
+    /**
+     * Comprova si la durada i la quantitat de material estan dins dels límits de la màquina
+     *
+     * @param duradaHores durada estimada del treball en hores
+     * @param quantitatMaterial quantitat de material requerida
+     * @return si es compleixen els límits
+     */
     public abstract boolean dinsLimits(double duradaHores, double quantitatMaterial);
 }

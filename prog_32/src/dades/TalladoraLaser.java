@@ -84,10 +84,24 @@ public class TalladoraLaser extends Maquina{
         return cost;
 
     }
+    /**
+     * Comprova si la cortadora làser admet el material indicat
+     * En aquest cas només s'accepta el valor "cap" (sense material consumible)
+     *
+     * @param material nom del material sol·licitat per al treball
+     * @return si el material no és nul i equival a "cap"
+     */
     @Override 
     public boolean suportaMaterial(String material) {
         return material != null && material.trim().equalsIgnoreCase("cap");
     }
+    /**
+     * Comprova si la durada i la quantitat de material estan dins dels límits permesos per la talladora làser
+     *
+     * @param duradaHores durada estimada del treball en hores
+     * @param quantitatMaterial quantitat de material del treball
+     * @return si es compleixen tots els límits
+     */
     @Override
     public boolean dinsLimits(double duradaHores, double quantitatMaterial) {
         return duradaHores > 0 && duradaHores <= 2.0 && quantitatMaterial == 0;
