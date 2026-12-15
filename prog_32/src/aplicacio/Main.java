@@ -792,14 +792,17 @@ public class Main {
                 Treball t = treballs.getTreball(i);
                 if (t != null && t.getMaquina() != null && "pendent".equalsIgnoreCase(t.getEstat())) {
 
-                    String tipus = t.getMaquina().getTipus();
-                    if (tipus != null && tipusMaquines[tIdx].equalsIgnoreCase(tipus.trim())) {
+                    Maquina m = t.getMaquina();
+                    boolean coincideTipus = (tIdx == 0 && m instanceof ImpressoraFilament)
+                    || (tIdx == 1 && m instanceof ImpressoraResina) || (tIdx == 2 && m instanceof TalladoraLaser);
+                    if (coincideTipus) {
                         long diesSollicitud = 0;
                         if (t.getDataSolicitud() != null) {
-                            diesSollicitud = java.time.temporal.ChronoUnit.DAYS.between(t.getDataSolicitud().toLocalDate(), ara.toLocalDate());
-                            if (diesSollicitud < 0) {
-                                diesSollicitud = 0;
-                            }   
+                            diesSollicitud = java.time.temporal.ChronoUnit.DAYS.between(
+                                t.getDataSolicitud().toLocalDate(), ara.toLocalDate());
+                                if (diesSollicitud < 0) {
+                                    diesSollicitud = 0;
+                                }
                         }
 
                         comptador++;
@@ -910,21 +913,33 @@ public class Main {
 
                     totalGeneral += importTreball;
 
-                    if (t.getMaquina() != null && t.getMaquina().getTipus() != null) {
-                        String tipusM = t.getMaquina().getTipus().trim().toLowerCase();
-                        for (int mIdx = 0; mIdx < tipusMaquines.length; mIdx++) {
-                            if (tipusMaquines[mIdx].equals(tipusM)) {
-                                totalsMaquina[mIdx] += importTreball;
-                            }
+                    if (t.getMaquina() != null) {
+                        Maquina m = t.getMaquina();
+                        int mIdx = -1;
+                        if (m instanceof ImpressoraFilament) {
+                            mIdx = 0;
+                        } else if (m instanceof ImpressoraResina) {
+                            mIdx = 1;
+                        } else if (m instanceof TalladoraLaser) {
+                            mIdx = 2;
+                        }
+                        if (mIdx >= 0) {
+                            totalsMaquina[mIdx] += importTreball;
                         }
                     }
 
-                    if (t.getUsuari() != null && t.getUsuari().getTipus() != null) {
-                        String tipusU = t.getUsuari().getTipus().trim().toLowerCase();
-                        for (int uIdx = 0; uIdx < tipusUsuaris.length; uIdx++) {
-                            if (tipusUsuaris[uIdx].equals(tipusU)) {
-                                totalsUsuari[uIdx] += importTreball;
-                            }
+                    if (t.getUsuari() != null) {
+                        Usuari u = t.getUsuari();
+                        int uIdx = -1;
+                        if (u instanceof Estudiant) {
+                            uIdx = 0;
+                        } else if (u instanceof Investigador) {
+                            uIdx = 1;
+                        } else if (u instanceof Empresa) {
+                            uIdx = 2;
+                        }
+                        if (uIdx >= 0) {
+                            totalsUsuari[uIdx] += importTreball;
                         }
                     }
                 }
@@ -970,7 +985,7 @@ public class Main {
 
         System.out.println("\nHores d'ús del " + dataInici + " al " + dataFi + ":");
 
-        for (int mIdx = 0; mIdx < maquines.getNElem(); mIdx++) {
+        for (int mIdx = 0; mIdx < maquines.getNumMaquines(); mIdx++) {
             Maquina m = maquines.getMaquina(mIdx);
             if (m != null) {
                 double horesUs = 0.0;
@@ -1013,13 +1028,17 @@ public class Main {
         double maxHores = -1.0;
         for (int uIdx = 0; uIdx < usuaris.getNumUsuaris(); uIdx++) {
             Usuari u = usuaris.getUsuari(uIdx);
-            if (u != null && u.getTipus() != null && tipusBuscat.equalsIgnoreCase(u.getTipus().trim())) {
+            boolean mateixTipus = u != null && (("estudiant".equalsIgnoreCase(tipusBuscat) && u instanceof Estudiant)
+                    || ("investigador".equalsIgnoreCase(tipusBuscat) && u instanceof Investigador)
+                    || ("empresa".equalsIgnoreCase(tipusBuscat) && u instanceof Empresa));
 
+            if (mateixTipus) {
                 double horesUsuari = 0.0;
                 for (int tIdx = 0; tIdx < treballs.getNElem(); tIdx++) {
                     Treball t = treballs.getTreball(tIdx);
-                    if (t != null && t.getUsuari() != null && u.getAlias() != null && u.getAlias().equalsIgnoreCase(t.getUsuari().getAlias())
-                        && !"pendent".equalsIgnoreCase(t.getEstat())) {
+                    if (t != null && t.getUsuari() != null && u.getAlias() != null
+                            && u.getAlias().equalsIgnoreCase(t.getUsuari().getAlias())
+                            && !"pendent".equalsIgnoreCase(t.getEstat())) {
                         horesUsuari += t.getDuradaHores();
                     }
                 }

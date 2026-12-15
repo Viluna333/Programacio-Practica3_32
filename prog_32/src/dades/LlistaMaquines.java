@@ -284,6 +284,13 @@ public class LlistaMaquines{
         } 
 
     }
+
+    /**
+     * Retorna un text amb la informació de totes les màquines que corresponen al tipus indicat.
+     *
+     * @param tipus tipus de màquina a filtrar
+     * @return una cadena amb les màquines trobades, o un missatge si el tipus no és vàlid o no n'hi ha cap
+     */
     public String llistarPerTipus(String tipus) {
         if (tipus == null) {
             return "Tipus de màquina no vàlid.";
@@ -308,6 +315,19 @@ public class LlistaMaquines{
         }
         return resultat;
     }
+
+    /**
+     * Retorna la màquina situada en la posició indicada de la llista.
+     *
+     * @param index posició de la màquina dins de la llista (entre 0 i numMaquines - 1)
+     * @return la màquina de la posició indicada
+     */
+    public Maquina getMaquina(int index) {
+    if (index < 0 || index >= numMaquines) {
+        throw new IndexOutOfBoundsException("Índex de màquina fora de rang.");
+    }
+    return maquines[index];
+}
     
 
 }
