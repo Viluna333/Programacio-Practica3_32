@@ -1,9 +1,11 @@
 package dades;
 
 import java.io.BufferedReader;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -57,46 +59,12 @@ public class LlistaTreballs implements Serializable {
      * @throws IOException Si hi ha un error d'entrada o sortida.
      * @throws ClassNotFoundException Si no es troba la classe en deserialitzar.
      */
-    public void carregarFitxer(String nomFitxer, LlistaMaquines maquines, LlistaUsuaris usuaris) throws IOException {
-    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-
-    try (BufferedReader br = new BufferedReader(new FileReader(nomFitxer))) {
-        String linia;
-        while ((linia = br.readLine()) != null) {
-            linia = linia.trim();
-            if (linia.isEmpty() || linia.startsWith("#")) {
-                continue;
-            }
-
-            String[] parts = linia.split(";");
-            if (parts.length < 8) {
-                continue;
-            }
-
-            String codi = parts[0].trim();
-            String codiMaquina = parts[1].trim();
-            String aliasUsuari = parts[2].trim();
-            String material = parts[3].trim();
-            LocalDateTime dataSolicitud = LocalDateTime.parse(parts[4].trim(), formatter);
-            double duradaHores = Double.parseDouble(parts[5].trim());
-            double quantitatMaterial = Double.parseDouble(parts[6].trim());
-            String estat = parts[7].trim();
-
-            Maquina m = maquines.buscarMaquina(codiMaquina);
-            Usuari u = usuaris.buscarUsuari(aliasUsuari);
-
-            if (m != null && u != null) {
-                Treball t = new Treball(codi, m, u, material, dataSolicitud, duradaHores, quantitatMaterial);
-                t.setEstat(estat);
-                try {
-                    this.afegir(t);
-                } catch (Exception e) {
-                    System.out.println("Avís afegint treball " + codi + ": " + e.getMessage());
-                }
-            }
-        }
+    public static LlistaTreballs carregarFitxer(String nomFitxer) throws IOException, ClassNotFoundException {
+        ObjectInputStream ois = new ObjectInputStream(new FileInputStream(nomFitxer));
+        LlistaTreballs carregada = (LlistaTreballs) ois.readObject();
+        ois.close();
+        return carregada;
     }
-}
 
     /**
      * Retorna el treball de la posició indicada.
