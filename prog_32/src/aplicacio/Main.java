@@ -46,11 +46,59 @@ public class Main {
         try {
             usuaris.carregarFitxer(FITXER_USUARIS);
             maquines.carregarFitxer(FITXER_MAQUINES);
-            treballs.carregarFitxer(FITXER_TREBALLS, maquines, usuaris);
+            carregarTreballsText(FITXER_TREBALLS, maquines, usuaris, treballs);
         } catch (FileNotFoundException e) {
             System.out.println("Avís: No s'ha trobat fitxer inicial (" + e.getMessage() + "). Es continua amb dades buides.");
         } catch (Exception e) {
             System.out.println("Error carregant els fitxers inicials: " + e.getMessage());
+        }
+    }
+    
+    private static void carregarTreballsText(
+            String nomFitxer,
+            LlistaMaquines maquines,
+            LlistaUsuaris usuaris,
+            LlistaTreballs treballs) throws FileNotFoundException {
+        java.io.File fitxer = new java.io.File(nomFitxer);
+        if (!fitxer.exists()) {
+            throw new FileNotFoundException(nomFitxer);
+        }
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+        try (java.util.Scanner sc = new java.util.Scanner(fitxer)) {
+            while (sc.hasNextLine()) {
+                String linia = sc.nextLine().trim();
+                if (linia.isEmpty() || linia.startsWith("#")) {
+                    continue;
+                }
+
+                String[] camps = linia.split(";");
+                if (camps.length < 8) {
+                    continue;
+                }
+
+                String codi = camps[0].trim();
+                String codiMaquina = camps[1].trim();
+                String aliasUsuari = camps[2].trim();
+                String material = camps[3].trim();
+                LocalDateTime dataSolicitud = LocalDateTime.parse(camps[4].trim(), formatter);
+                double duradaHores = Double.parseDouble(camps[5].trim());
+                double quantitatMaterial = Double.parseDouble(camps[6].trim());
+                String estat = camps[7].trim();
+
+                Maquina m = maquines.buscarMaquina(codiMaquina);
+                Usuari u = usuaris.buscarUsuari(aliasUsuari);
+
+                if (m != null && u != null) {
+                    Treball t = new Treball(codi, m, u, material, dataSolicitud, duradaHores, quantitatMaterial);
+                    t.setEstat(estat);
+                    try {
+                        treballs.afegir(t);
+                    } catch (Exception e) {
+                        System.out.println("Avís afegint treball " + codi + ": " + e.getMessage());
+                    }
+                }
+            }
         }
     }
 
