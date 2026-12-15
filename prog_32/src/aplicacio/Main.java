@@ -768,7 +768,7 @@ public class Main {
                         long diesSollicitud = 0;
                         if (t.getDataSolicitud() != null) {
                             diesSollicitud = java.time.temporal.ChronoUnit.DAYS.between(
-                                t.getDataSolicitud().toLocalDate(), ara.toLocalDate());
+                                t.getDataSolicitud().toLocalDate(), java.time.LocalDate.now());
                                 if (diesSollicitud < 0) {
                                     diesSollicitud = 0;
                                 }
