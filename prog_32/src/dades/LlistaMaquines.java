@@ -297,50 +297,6 @@ public class LlistaMaquines{
     }
 
     /**
-     * Retorna un text amb la informació de totes les màquines que corresponen al tipus indicat.
-     *
-     * @param tipus tipus de màquina a filtrar
-     * @return una cadena amb les màquines trobades, o un missatge si el tipus no és vàlid o no n'hi ha cap
-     */
-    
-    public String llistarPerTipus(String tipus) {
-        if (tipus == null) {
-            return "Tipus de màquina no vàlid.";
-        }
-
-        String tipusNet = tipus.trim();
-        if (!tipusNet.equalsIgnoreCase("Filament")
-                && !tipusNet.equalsIgnoreCase("Resina")
-                && !tipusNet.equalsIgnoreCase("Laser")) {
-            return "Tipus de màquina no vàlid.";
-        }
-
-        String resultat = "";
-        int comptador = 0;
-
-        for (int i = 0; i < numMaquines; i++) {
-            Maquina m = maquines[i];
-            if (m != null) {
-                boolean coincideix = (tipusNet.equalsIgnoreCase("Filament") && m instanceof ImpressoraFilament)
-                        || (tipusNet.equalsIgnoreCase("Resina") && m instanceof ImpressoraResina)
-                        || (tipusNet.equalsIgnoreCase("Laser") && m instanceof TalladoraLaser);
-
-                if (coincideix) {
-                    resultat += m.toString() + "\n";
-                    comptador++;
-                }
-            }
-        }
-
-        if (comptador == 0) {
-            return "No hi ha màquines del tipus " + tipus + ".";
-        }
-
-        return resultat;
-    }
-
-
-    /**
      * Metode per obtenir totes les maquines de la llista
      * 
      * @return Array amb totes les maquines
