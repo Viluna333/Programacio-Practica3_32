@@ -1,16 +1,29 @@
 package dades;
 
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
  * Classe que gestiona una llista de treballs mitjançant un array propi.
  */
-public class LlistaTreballs {
+public class LlistaTreballs implements Serializable {
 
     private Treball[] llista;
     private int numElements;
 
     /* Constructor */
+    /**
+     * Inicialitza la llista amb capacitat per defecte de 10 elements.
+     */
+    public LlistaTreballs() {
+        this.llista = new Treball[10];
+        this.numElements = 0;
+    }
     /**
      * Inicialitza la llista amb la capacitat indicada (o 10 si no és vàlida).
      *
@@ -23,7 +36,45 @@ public class LlistaTreballs {
         this.llista = new Treball[mida];
         this.numElements = 0;
     }
-
+    /**
+     * Guarda la llista completa en un fitxer serialitzat.
+     *
+     * @param nomFitxer Ruta del fitxer de destinació.
+     * @throws IOException Si hi ha un error d'entrada o sortida.
+     */
+    public void guardarFitxer(String nomFitxer) throws IOException {
+        if (nomFitxer != null && !nomFitxer.trim().isEmpty()) {
+            ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(nomFitxer));
+            try {
+                oos.writeObject(this);
+            } finally {
+                oos.close();
+            }
+        }
+    }
+    /**
+     * Carrega una llista de treballs d'un fitxer serialitzat.
+     *
+     * @param nomFitxer Ruta del fitxer d'origen.
+     * @return La llista carregada o una de nova si no es pot llegir.
+     * @throws IOException Si hi ha un error d'entrada o sortida.
+     * @throws ClassNotFoundException Si no es troba la classe en deserialitzar.
+     */
+    public static LlistaTreballs carregarFitxer(String nomFitxer) throws IOException, ClassNotFoundException {
+        LlistaTreballs carregada = new LlistaTreballs();
+        if (nomFitxer != null && !nomFitxer.trim().isEmpty()) {
+            ObjectInputStream ois = new ObjectInputStream(new FileInputStream(nomFitxer));
+            try {
+                Object obj = ois.readObject();
+                if (obj instanceof LlistaTreballs) {
+                    carregada = (LlistaTreballs) obj;
+                }
+            } finally {
+                ois.close();
+            }
+        }
+        return carregada;
+    }
     /**
      * Retorna el nombre de treballs guardats a la llista.
      *
@@ -83,7 +134,7 @@ public class LlistaTreballs {
         }
         return resultat;
     }
-
+    
     /**
      * Compta quants treballs té un usuari en estat "pendent" o "en curs".
      *
@@ -106,7 +157,26 @@ public class LlistaTreballs {
         }
         return total;
     }
-
+    /**
+     * Compta quants treballs en estat "pendent" té assignats una màquina.
+     *
+     * @param codiMaquina Codi de la màquina.
+     * @return Nombre de treballs pendents de la màquina.
+     */
+    public int comptarPendentsMaquina(String codiMaquina) {
+        int total = 0;
+        if (codiMaquina != null) {
+            for (int i = 0; i < numElements; i++) {
+                Treball t = llista[i];
+                if (t != null && t.getMaquina() != null
+                        && codiMaquina.equalsIgnoreCase(t.getMaquina().getCodi())
+                        && "pendent".equalsIgnoreCase(t.getEstat())) {
+                    total++;
+                }
+            }
+        }
+        return total;
+    }
     /**
      * Suma les hores de durada dels treballs d'un usuari.
      *
@@ -151,7 +221,7 @@ public class LlistaTreballs {
     }
 
     /**
-     * Retorna el treball actualment "en curs" en una màquina.
+     * Retorna el treball actualment "en curs" d'una màquina.
      *
      * @param codiMaquina Codi de la màquina.
      * @return El treball en curs o null si la màquina no en té cap.
@@ -209,114 +279,6 @@ public class LlistaTreballs {
             }
         }
         return dies;
-    }
-
-    /**
-     * Filtra els treballs per estat.
-     *
-     * @param estat Estat buscat ("pendent", "en curs" o "acabat").
-     * @return Nova LlistaTreballs amb les coincidències.
-     */
-    public LlistaTreballs filtrarPerEstat(String estat) {
-        LlistaTreballs filtrada = new LlistaTreballs(numElements > 0 ? numElements : 1);
-        if (estat != null) {
-            for (int i = 0; i < numElements; i++) {
-                Treball t = llista[i];
-                if (t != null && estat.equalsIgnoreCase(t.getEstat())) {
-                    filtrada.afegir(t);
-                }
-            }
-        }
-        return filtrada;
-    }
-
-    /**
-     * Filtra els treballs d'un usuari.
-     *
-     * @param aliasUsuari Àlies de l'usuari.
-     * @return Nova LlistaTreballs amb els treballs de l'usuari.
-     */
-    public LlistaTreballs filtrarPerUsuari(String aliasUsuari) {
-        LlistaTreballs filtrada = new LlistaTreballs(numElements > 0 ? numElements : 1);
-        if (aliasUsuari != null) {
-            for (int i = 0; i < numElements; i++) {
-                Treball t = llista[i];
-                if (t != null && t.getUsuari() != null
-                        && aliasUsuari.equalsIgnoreCase(t.getUsuari().getAlias())) {
-                    filtrada.afegir(t);
-                }
-            }
-        }
-        return filtrada;
-    }
-
-    /**
-     * Filtra els treballs assignats a una màquina.
-     *
-     * @param codiMaquina Codi de la màquina.
-     * @return Nova LlistaTreballs amb els treballs de la màquina.
-     */
-    public LlistaTreballs filtrarPerMaquina(String codiMaquina) {
-        LlistaTreballs filtrada = new LlistaTreballs(numElements > 0 ? numElements : 1);
-        if (codiMaquina != null) {
-            for (int i = 0; i < numElements; i++) {
-                Treball t = llista[i];
-                if (t != null && t.getMaquina() != null
-                        && codiMaquina.equalsIgnoreCase(t.getMaquina().getCodi())) {
-                    filtrada.afegir(t);
-                }
-            }
-        }
-        return filtrada;
-    }
-
-    /**
-     * Filtra els treballs acabats d'un usuari dins d'un mes i any concrets.
-     *
-     * @param aliasUsuari Àlies de l'usuari.
-     * @param mes Mes (1-12).
-     * @param any Any.
-     * @return Nova LlistaTreballs amb els treballs trobats.
-     */
-    public LlistaTreballs filtrarAcabatsUsuariMes(String aliasUsuari, int mes, int any) {
-        LlistaTreballs filtrada = new LlistaTreballs(numElements > 0 ? numElements : 1);
-        if (aliasUsuari != null) {
-            for (int i = 0; i < numElements; i++) {
-                Treball t = llista[i];
-                if (t != null && t.getUsuari() != null
-                        && aliasUsuari.equalsIgnoreCase(t.getUsuari().getAlias())
-                        && "acabat".equalsIgnoreCase(t.getEstat())) {
-                    LocalDateTime data = (t.getDataFinal() != null) ? t.getDataFinal() : t.getDataSolicitud();
-                    if (data != null && data.getMonthValue() == mes && data.getYear() == any) {
-                        filtrada.afegir(t);
-                    }
-                }
-            }
-        }
-        return filtrada;
-    }
-
-    /**
-     * Filtra els treballs la data dels quals es troba entre inici i fi (inclosos).
-     *
-     * @param inici Data d'inici.
-     * @param fi Data de fi.
-     * @return Nova LlistaTreballs dins l'interval.
-     */
-    public LlistaTreballs filtrarEntreDates(LocalDateTime inici, LocalDateTime fi) {
-        LlistaTreballs filtrada = new LlistaTreballs(numElements > 0 ? numElements : 1);
-        if (inici != null && fi != null && !fi.isBefore(inici)) {
-            for (int i = 0; i < numElements; i++) {
-                Treball t = llista[i];
-                if (t != null) {
-                    LocalDateTime data = (t.getDataFinal() != null) ? t.getDataFinal() : t.getDataSolicitud();
-                    if (data != null && !data.isBefore(inici) && !data.isAfter(fi)) {
-                        filtrada.afegir(t);
-                    }
-                }
-            }
-        }
-        return filtrada;
     }
 
     /**
