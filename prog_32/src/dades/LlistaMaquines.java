@@ -20,6 +20,19 @@ public class LlistaMaquines{
         this.maquines = maquines;
         this.numMaquines = numMaquines;
     }
+    /**
+     * Buscar una maquina de la llista amb la  posicio
+     * 
+     * @param posicio posicio del array a buscar
+     * @return la maquina ubicada a la posicio
+     */
+    public Maquina getMaquina(int posicio) {
+        Maquina maquina = null;
+        if (posicio >= 0 && posicio < numMaquines) {
+            maquina = maquines[posicio];
+        }
+        return maquina;
+    }
     //getter de el numero de elemnts
     public int getNumMaquines(){return numMaquines;}
     /**
@@ -114,7 +127,7 @@ public class LlistaMaquines{
      * @throws ElementRepetitException es llença a afegirMaquina
      */
     public void carregarFitxer(String nomFitxer) throws FileNotFoundException, LlistaPlenaException, ElementRepetitException {
-        if (nomFitxer == null || nomFitxer.trim().isEmpty()) {
+        if (nomFitxer == null || nomFitxer.isEmpty()) {
             throw new IllegalArgumentException("El nom del fitxer es erroni.");
         }
 
@@ -129,25 +142,25 @@ public class LlistaMaquines{
                 String codi = camps[1];
                 String model = camps[2];
                 String laboratori = camps[3];
-                if(camps.length >= 4 || linia.isEmpty()){
+                if(camps.length < 6 || linia.isEmpty()){
                     throw new ArrayIndexOutOfBoundsException("La linia no te els camps nesesaris o esta buida."); 
                 }
 
                 Maquina novaMaquina = null;
                 try{
-                    if (("FILAMENT".equalsIgnoreCase(tipus) || "IMPRESSORA_FILAMENT".equalsIgnoreCase(tipus)) && camps.length == 8) {
+                    if ("FILAMENT".equalsIgnoreCase(tipus)) {
                         double ampladaMax = Double.parseDouble(camps[4]);
                         double profunditatMax = Double.parseDouble(camps[5]);
                         double alcadaMax = Double.parseDouble(camps[6]);   
                         double diametre = Double.parseDouble(camps[7]); 
             
                         novaMaquina = new ImpressoraFilament(codi, model, laboratori, ampladaMax, profunditatMax, alcadaMax, diametre);
-                    } else if (("RESINA".equalsIgnoreCase(tipus) || "IMPRESSORA_RESINA".equalsIgnoreCase(tipus)) && camps.length == 6) {
+                    } else if ("RESINA".equalsIgnoreCase(tipus)) {
                         double capacitat_tanc_ml = Double.parseDouble(camps[4]);
                         double resolucio_micres = Double.parseDouble(camps[5]);
                         
                         novaMaquina = new ImpressoraResina(codi, model, laboratori, capacitat_tanc_ml, resolucio_micres);
-                    } else if (("LASER".equalsIgnoreCase(tipus) || "TALLADORA_LASER".equalsIgnoreCase(tipus)) && camps.length == 7) {
+                    } else if ("LASER".equalsIgnoreCase(tipus) ) {
                         double potencia_W = Double.parseDouble(camps[4]);
                         double amplada_treball = Double.parseDouble(camps[5]);
                         double profunditat_treball = Double.parseDouble(camps[6]);
@@ -155,17 +168,15 @@ public class LlistaMaquines{
                         novaMaquina = new TalladoraLaser(codi, model, laboratori, potencia_W, amplada_treball, profunditat_treball);
                         
                     }
-                } catch(IllegalArgumentException e){
+                } catch (IllegalArgumentException e) {
                     System.err.println("Linia amb format invalid: " + linia);
                 }
                 if (novaMaquina != null) {
                     afegirMaquina(novaMaquina);
-                }
+                }  
                 
             }
-        } catch (FileNotFoundException e) {
-            System.err.println("Fitxer d'usuaris no trobat" + e.getMessage());
-        }
+        } 
     }
 
     /**
@@ -231,14 +242,14 @@ public class LlistaMaquines{
         int comptador = 0;
 
         for (int i = 0; i < numMaquines; i++) {
-            if ((maquines[i].getLaboratori() == Laboratori)) {
+            if ((maquines[i].getLaboratori().equalsIgnoreCase(Laboratori))) {
                 comptador++;
             }
         }
         Maquina[] resultat = new Maquina[comptador];
         int index = 0;
         for (int i = 0; i < numMaquines; i++) {
-            if ((maquines[i].getLaboratori() == Laboratori)) {
+            if ((maquines[i].getLaboratori().equalsIgnoreCase(Laboratori))) {
                 resultat[index] = maquines[i];
                 index++;
             }
@@ -284,12 +295,19 @@ public class LlistaMaquines{
         } 
 
     }
- 
 
-
-
-    
-
+    /**
+     * Metode per obtenir totes les maquines de la llista
+     * 
+     * @return Array amb totes les maquines
+     */
+    public Maquina[] obtenirTotesMaquineMaquinas() {
+        Maquina[] totes = new Maquina[numMaquines];
+        for (int i = 0; i < numMaquines; i++) {
+            totes[i] = maquines[i];
+        }
+        return totes;
+    }
 
 
 }

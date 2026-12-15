@@ -289,4 +289,35 @@ public class LlistaUsuaris {
         // es sumarà aquí. De moment deixem l'estructura preparada.
         return totalHores;
     }
+
+    /**
+     * Retorna un text amb la informació de tots els usuaris que corresponen al tipus indicat
+     *
+     * @param tipus tipus d'usuari a filtrar (per exemple, estudiant, investigador o empresa)
+     * @return una cadena amb la representació dels usuaris trobats, o un missatge si el tipus no és vàlid o no n'hi ha cap
+     */
+    public String llistarPerTipus(String tipus) {
+        if (tipus == null) {
+            return "Tipus d'usuari no vàlid.";
+        }
+
+        Usuari[] trobats;
+        try {
+            trobats = obtenirUsuarisPerTipus(tipus);
+        } catch (IllegalArgumentException e) {
+            return "Tipus d'usuari no vàlid.";
+        }
+
+        if (trobats.length == 0) {
+            return "No hi ha usuaris del tipus " + tipus + ".";
+        }
+
+        String resultat = "";
+        for (int i = 0; i < trobats.length; i++) {
+            if (trobats[i] != null) {
+            resultat += trobats[i].toString() + "\n";
+            }
+        }
+        return resultat;
+    }
 }

@@ -50,6 +50,13 @@ public class ImpressoraFilament extends Maquina{
     public double getalcadaMax(){return this.alcadaMax;}
     public double getdiametre(){return this.diametre;}
 
+    /*
+    *Retorna el tipus de la maquina
+    */
+    @Override
+    public String getTipus() {
+        return "FILAMENT";
+    }
     /**    
      * toString() de ImpressoraFilament que mostra el contingut de la maquina especifica i els general
      * 
@@ -68,7 +75,7 @@ public class ImpressoraFilament extends Maquina{
      */
     @Override
     public String aFormatFitxer() {
-        return "Filament;" + getCodi() + ";" + getModel() + ";" + getLaboratori() + ";"
+        return "FILAMENT;" + getCodi() + ";" + getModel() + ";" + getLaboratori() + ";"
          + this.ampladaMax + ";" + this.profunditatMax + ";" + this.alcadaMax + ";" + this.diametre;
 
     }
@@ -89,6 +96,29 @@ public class ImpressoraFilament extends Maquina{
             cost = hores * PREU_HORA + g_filament * PREU_G_FILAMENT;
         }
         return cost;
+    }
+    
+    /**
+     * Comprova si la impressora de filament admet el material indicat
+     *
+     * @param material nom del material sol·licitat per al treball
+     * @return si el material no és nul i equival a "filament"
+     */
+    @Override 
+    public boolean suportaMaterial(String material) {
+        return material != null && material.trim().equalsIgnoreCase("filament");
+    }
+
+    /**
+     * Comprova si la durada i la quantitat de filament estan dins dels límits permesos per la impressora.
+     *
+     * @param duradaHores durada estimada del treball en hores
+     * @param quantitatMaterial quantitat de filament requerida
+     * @return si es compleixen tots els límits
+     */
+    @Override
+    public boolean dinsLimits(double duradaHores, double quantitatMaterial) {
+        return duradaHores > 0 && duradaHores <= 24.0 && quantitatMaterial > 0;
     }
 
 

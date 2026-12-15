@@ -45,6 +45,11 @@ public class Investigador extends Usuari{
         return costUsBase * DESCOMPTE;
     }
 
+    @Override
+    public String getTipus() {
+        return "INVESTIGADOR";
+    }
+        
     /**
      * Format per al fitxer de text separat per ';'.
      * Exemple: INVESTIGADOR;mserra;Marta Serra;marta.serra@urv.cat;DEIM;PROJ-2026-01
