@@ -6,7 +6,6 @@ import dades.Estudiant;
 import dades.ImpressoraFilament;
 import dades.ImpressoraResina;
 import dades.Investigador;
-import dades.LimitTreballsSuperatException;
 import dades.LlistaMaquines;
 import dades.LlistaPlenaException;
 import dades.LlistaTreballs;
@@ -16,18 +15,13 @@ import dades.TalladoraLaser;
 import dades.Treball;
 import dades.Usuari;
 import grafica.FinestraTaller;
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.FileNotFoundException;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
 import java.util.Scanner;
-import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
 
 public class Main {
     private static final String FITXER_USUARIS = "fitxers/usuaris.txt";
@@ -40,96 +34,47 @@ public class Main {
     private static final Scanner teclat = new Scanner(System.in);
 
     public static void main(String[] args) {
-        LlistaUsuaris usuaris = new LlistaUsuaris(50);
+        LlistaUsuaris usuaris = new LlistaUsuaris(new Usuari[50], 0);
         LlistaMaquines maquines = new LlistaMaquines(new Maquina[50], 0);
         LlistaTreballs treballs = new LlistaTreballs(50);
 
         carregarDadesInicials(usuaris, maquines, treballs);
         iniciarInterficie(usuaris, maquines, treballs);
+        tancarAplicacio(usuaris, maquines, treballs);
     }
 
-    private static void carregarDadesInicials(
-            LlistaUsuaris usuaris,
-            LlistaMaquines maquines,
-            LlistaTreballs treballs) {
+    private static void carregarDadesInicials(LlistaUsuaris usuaris, LlistaMaquines maquines, LlistaTreballs treballs) {
         try {
             usuaris.carregarFitxer(FITXER_USUARIS);
             maquines.carregarFitxer(FITXER_MAQUINES);
-            llegirTreballsFitxer(usuaris, maquines, treballs);
+            treballs.carregarFitxer(FITXER_TREBALLS, maquines, usuaris);
         } catch (FileNotFoundException e) {
             System.out.println("Avís: No s'ha trobat fitxer inicial (" + e.getMessage() + "). Es continua amb dades buides.");
-        } catch (IOException | LlistaPlenaException | ElementRepetitException e) {
-            System.out.println("Error llegint els fitxers inicials: " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println("Error carregant els fitxers inicials: " + e.getMessage());
         }
     }
 
-    private static void llegirTreballsFitxer(
-            LlistaUsuaris usuaris,
-            LlistaMaquines maquines,
-            LlistaTreballs treballs) throws IOException {
-        try (BufferedReader f = new BufferedReader(new FileReader(FITXER_TREBALLS))) {
-            String frase = f.readLine();
-            while (frase != null) {
-                String linia = frase.trim();
-                if (!linia.isEmpty()) {
-                    String[] trossos = linia.split(";");
-                    if (trossos.length >= 8) {
-                        String codi = trossos[0].trim();
-                        String codiMaquina = trossos[1].trim();
-                        String aliasUsuari = trossos[2].trim();
-                        String material = trossos[3].trim();
-                        LocalDateTime dataSol = LocalDateTime.parse(trossos[4].trim(), FORMAT_DATA_HORA);
-                        double durada = Double.parseDouble(trossos[5].trim());
-                        double quantitat = Double.parseDouble(trossos[6].trim());
-                        String estat = trossos[7].trim();
-
-                        Maquina m = maquines.buscarMaquina(codiMaquina);
-                        Usuari u = usuaris.buscarUsuari(aliasUsuari);
-                        if (m != null && u != null) {
-                            Treball t = new Treball(codi, m, u, material, dataSol, durada, quantitat);
-                            t.setEstat(estat);
-                            treballs.afegir(t);
-                        }
-                    }
-                }
-                frase = f.readLine();
-            }
-        }
-    }
-
-    private static void iniciarInterficie(
-            LlistaUsuaris usuaris,
-            LlistaMaquines maquines,
-            LlistaTreballs treballs) {
+    private static void iniciarInterficie(LlistaUsuaris usuaris, LlistaMaquines maquines, LlistaTreballs treballs) {
         System.out.println("\n1. Menú de consola");
         System.out.println("2. Interfície gràfica");
         System.out.print("Tria mode d'inici (per defecte consola): ");
         String mode = teclat.nextLine().trim();
 
         if (mode.equals("2")) {
-            try {
-                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-            } catch (Exception e) {
-                // Tema per defecte si falla
-            }
-            SwingUtilities.invokeLater(new Runnable() {
+            javax.swing.SwingUtilities.invokeLater(new Runnable() {
                 @Override
                 public void run() {
                     FinestraTaller finestra = new FinestraTaller(maquines, treballs);
                     finestra.setVisible(true);
                 }
             });
-            teclat.close();
         } else {
             iniciarMenuConsola(usuaris, maquines, treballs);
-            tancarAplicacio(usuaris, maquines, treballs);
         }
     }
 
-    private static void iniciarMenuConsola(
-            LlistaUsuaris usuaris,
-            LlistaMaquines maquines,
-            LlistaTreballs treballs) {
+    private static void iniciarMenuConsola(LlistaUsuaris usuaris, LlistaMaquines maquines, LlistaTreballs treballs) {
         int opcio = 0;
         do {
             mostrarMenu();
@@ -157,9 +102,8 @@ public class Main {
             try {
                 usuaris.guardarFitxer(FITXER_USUARIS);
                 maquines.guardarFitxer(FITXER_MAQUINES);
-                guardarTreballsFitxer(treballs);
                 System.out.println("Canvis guardats correctament als fitxers.");
-            } catch (IOException e) {
+            } catch (Exception e) {
                 System.out.println("Error en guardar els fitxers: " + e.getMessage());
             }
         }
@@ -168,35 +112,28 @@ public class Main {
         System.out.println("Aplicació tancada.");
     }
 
-    private static void guardarTreballsFitxer(LlistaTreballs treballs) throws IOException {
-        try (BufferedWriter g = new BufferedWriter(new FileWriter(FITXER_TREBALLS))) {
-            for (int i = 0; i < treballs.getNElem(); i++) {
-                Treball t = treballs.getTreball(i);
-                if (t != null) {
-                    String linia = t.getCodi() + ";"
-                            + t.getMaquina().getCodi() + ";"
-                            + t.getUsuari().getAlias() + ";"
-                            + t.getMaterial() + ";"
-                            + t.getDataSolicitud().format(FORMAT_DATA_HORA) + ";"
-                            + t.getDuradaHores() + ";"
-                            + t.getQuantitatMaterial() + ";"
-                            + t.getEstat();
-                    g.write(linia);
-                    g.newLine();
-                }
+    private static int llegirEnter(String missatge) {
+        System.out.print(missatge);
+        int valor = teclat.nextInt();
+        teclat.nextLine();
+        return valor;
+    }
+
+    private static double llegirDouble(String missatge) {
+        while (true) {
+            System.out.print(missatge);
+            String entrada = teclat.nextLine();
+            try {
+                return Double.parseDouble(entrada);
+            } catch (NumberFormatException e) {
+                System.out.println("Has d'introduir un número vàlid (fes servir punt si hi ha decimals).");
             }
         }
     }
 
-    private static int llegirEnter(String missatge) {
-        System.out.print(missatge);
-        String linia = teclat.nextLine().trim();
-        return Integer.parseInt(linia);
-    }
-
     private static void mostrarMenu() {
         System.out.println("\n=======================================================");
-        System.out.println("  TALLER DE FABRICACIÓ DIGITAL URV [" + dataHoraActual.format(FORMAT_DATA_HORA) + "]");
+        System.out.println(" TALLER DE FABRICACIÓ DIGITAL URV [" + dataHoraActual.format(FORMAT_DATA_HORA) + "]");
         System.out.println("=======================================================");
         System.out.println(" 1. Indicar la data del dia d'avui i l'hora");
         System.out.println(" 2. Mostrar les dades de les llistes");
@@ -301,14 +238,7 @@ public class Main {
             int filtre = llegirEnter("Tria una opció (1-2): ");
 
             if (filtre == 1) {
-                Usuari[] tots = usuaris.obtenirTotsUsuaris();
-                if (tots.length == 0) {
-                    System.out.println("No hi ha usuaris registrats.");
-                } else {
-                    for (int i = 0; i < tots.length; i++) {
-                        System.out.println(" - " + tots[i].toString());
-                    }
-                }
+                imprimirUsuaris(usuaris, null);
             } else if (filtre == 2) {
                 System.out.println("Tipus d'usuari disponibles:");
                 System.out.println("1. Estudiant");
@@ -317,11 +247,11 @@ public class Main {
                 int tipusUsuari = llegirEnter("Tria el tipus d'usuari (1-3): ");
 
                 if (tipusUsuari == 1) {
-                    System.out.println(usuaris.llistarPerTipus("ESTUDIANT"));
+                    imprimirUsuaris(usuaris, "estudiant");
                 } else if (tipusUsuari == 2) {
-                    System.out.println(usuaris.llistarPerTipus("INVESTIGADOR"));
+                    imprimirUsuaris(usuaris, "investigador");
                 } else if (tipusUsuari == 3) {
-                    System.out.println(usuaris.llistarPerTipus("EMPRESA"));
+                    imprimirUsuaris(usuaris, "empresa");
                 } else {
                     System.out.println("Tipus d'usuari no vàlid.");
                 }
@@ -335,13 +265,7 @@ public class Main {
             int filtre = llegirEnter("Tria una opció (1-2): ");
 
             if (filtre == 1) {
-                if (maquines.getNumMaquines() == 0) {
-                    System.out.println("No hi ha màquines registrades.");
-                } else {
-                    for (int i = 0; i < maquines.getNumMaquines(); i++) {
-                        System.out.println(" - " + maquines.getMaquina(i).toString());
-                    }
-                }
+                imprimirMaquines(maquines, 0);
             } else if (filtre == 2) {
                 System.out.println("Tipus de màquina disponibles:");
                 System.out.println("1. Impressora 3D de filament");
@@ -349,34 +273,69 @@ public class Main {
                 System.out.println("3. Talladora làser");
                 int tipusMaquina = llegirEnter("Tria el tipus de màquina (1-3): ");
 
-                String tipusText = null;
-                if (tipusMaquina == 1) {
-                    tipusText = "FILAMENT";
-                } else if (tipusMaquina == 2) {
-                    tipusText = "RESINA";
-                } else if (tipusMaquina == 3) {
-                    tipusText = "LASER";
-                }
-
-                if (tipusText == null) {
-                    System.out.println("Tipus de màquina no vàlid.");
+                if (tipusMaquina >= 1 && tipusMaquina <= 3) {
+                    imprimirMaquines(maquines, tipusMaquina);
                 } else {
-                    Maquina[] filtrades = maquines.obtenirMaquinesPerTipus(tipusText);
-                    if (filtrades.length == 0) {
-                        System.out.println("No hi ha màquines d'aquest tipus.");
-                    } else {
-                        for (int i = 0; i < filtrades.length; i++) {
-                            System.out.println(" - " + filtrades[i].toString());
-                        }
-                    }
+                    System.out.println("Tipus de màquina no vàlid.");
                 }
             } else {
                 System.out.println("Opció de filtre no vàlida.");
             }
         } else if (llistaTriada == 3) {
-            System.out.println(treballs.toString());
+            imprimirTreballs(treballs);
         } else {
             System.out.println("Llista no vàlida.");
+        }
+    }
+
+    private static void imprimirUsuaris(LlistaUsuaris usuaris, String filtreTipus) {
+        int mostrats = 0;
+        for (int i = 0; i < usuaris.getNumUsuaris(); i++) {
+            Usuari u = usuaris.getUsuari(i);
+            if (u != null && (filtreTipus == null || coincideixTipusUsuari(u, filtreTipus))) {
+                mostrats++;
+                System.out.println(mostrats + ". " + u.toString());
+            }
+        }
+        if (mostrats == 0) {
+            System.out.println("No hi ha usuaris per mostrar.");
+        }
+    }
+
+    private static boolean coincideixTipusUsuari(Usuari u, String tipusBuscat) {
+        return ("estudiant".equalsIgnoreCase(tipusBuscat) && u instanceof Estudiant)
+                || ("investigador".equalsIgnoreCase(tipusBuscat) && u instanceof Investigador)
+                || ("empresa".equalsIgnoreCase(tipusBuscat) && u instanceof Empresa);
+    }
+
+    private static void imprimirMaquines(LlistaMaquines maquines, int tipusFiltre) {
+        int mostrades = 0;
+        for (int i = 0; i < maquines.getNumMaquines(); i++) {
+            Maquina m = maquines.getMaquina(i);
+            boolean mateixTipus = m != null && (tipusFiltre == 0
+                    || (tipusFiltre == 1 && m instanceof ImpressoraFilament)
+                    || (tipusFiltre == 2 && m instanceof ImpressoraResina)
+                    || (tipusFiltre == 3 && m instanceof TalladoraLaser));
+            if (mateixTipus) {
+                mostrades++;
+                System.out.println(mostrades + ". " + m.toString());
+            }
+        }
+        if (mostrades == 0) {
+            System.out.println("No hi ha màquines per mostrar.");
+        }
+    }
+
+    private static void imprimirTreballs(LlistaTreballs treballs) {
+        if (treballs.getNElem() == 0) {
+            System.out.println("No hi ha treballs registrats.");
+            return;
+        }
+        for (int i = 0; i < treballs.getNElem(); i++) {
+            Treball t = treballs.getTreball(i);
+            if (t != null) {
+                System.out.println((i + 1) + ". " + t.toString());
+            }
         }
     }
 
@@ -394,7 +353,7 @@ public class Main {
         double ampladaMax = llegirDouble("Amplada màxima: ");
         double profunditatMax = llegirDouble("Profunditat màxima: ");
         double alcadaMax = llegirDouble("Alçada màxima: ");
-        double diametre = llegirDouble("Diàmetre del filament: ");
+        double diametre = llegirDouble("Diàmetre de la peça: ");
 
         try {
             ImpressoraFilament novaImpressora = new ImpressoraFilament(
@@ -405,18 +364,6 @@ public class Main {
             System.out.println("No s'ha pogut afegir la màquina: " + e.getMessage());
         } catch (IllegalArgumentException e) {
             System.out.println("Error en les dades de la màquina: " + e.getMessage());
-        }
-    }
-
-    private static double llegirDouble(String missatge) {
-        while (true) {
-            System.out.print(missatge);
-            String entrada = teclat.nextLine().trim().replace(',', '.');
-            try {
-                return Double.parseDouble(entrada);
-            } catch (NumberFormatException e) {
-                System.out.println("Has d'introduir un número vàlid.");
-            }
         }
     }
 
@@ -432,7 +379,7 @@ public class Main {
         String laboratori = teclat.nextLine();
 
         double capacitatTancMl = llegirDouble("Capacitat del tanc de resina (ml): ");
-        double resolucioMicres = llegirDouble("Resolució en micres: ");
+        double resolucioMicres = llegirDouble("Resolució de les micres: ");
 
         try {
             ImpressoraResina novaImpressora = new ImpressoraResina(
@@ -494,8 +441,17 @@ public class Main {
         System.out.println("\nDades de la màquina:");
         System.out.println(m.toString());
 
-        Treball enCurs = treballs.cercarEnCursMaquina(codi);
+        Treball enCurs = null;
         double esperaAcumulada = 0.0;
+
+        for (int i = 0; i < treballs.getNElem(); i++) {
+            Treball t = treballs.getTreball(i);
+            if (t != null && t.getMaquina() != null
+                    && t.getMaquina().getCodi().equalsIgnoreCase(codi)
+                    && "en curs".equalsIgnoreCase(t.getEstat())) {
+                enCurs = t;
+            }
+        }
 
         System.out.println("\nTreball en curs:");
         if (enCurs != null) {
@@ -598,11 +554,10 @@ public class Main {
             }
         }
 
-        int actiusUsuari = treballs.comptarPendentsOEnCursUsuari(alies);
-        try {
-            u.validarLimitTreballs(actiusUsuari);
-        } catch (LimitTreballsSuperatException e) {
-            System.out.println(e.getMessage());
+        int pendentsUsuari = comptarPendentsOEnCursUsuari(treballs, alies);
+        int maxPendents = u.getMaxTreballsPendents();
+        if (pendentsUsuari >= maxPendents) {
+            System.out.println("L'usuari ha arribat al màxim de treballs actius permesos (" + maxPendents + ").");
             return;
         }
 
@@ -625,7 +580,7 @@ public class Main {
         System.out.print("Codi del nou treball: ");
         String codiTreball = teclat.nextLine();
 
-        System.out.print("Material (filament, resina o cap): ");
+        System.out.print("Material: ");
         String material = teclat.nextLine();
 
         double duradaHores = llegirDouble("Durada estimada (hores): ");
@@ -641,9 +596,16 @@ public class Main {
             return;
         }
 
-        double esperaEstimat = treballs.calcularTempsEsperaMaquina(codiMaquina);
-        double costBase = m.CalculaCost(duradaHores, quantitatMaterial);
-        double importTotal = u.calcularImportFinal(costBase);
+        double esperaEstimat = 0.0;
+        for (int i = 0; i < treballs.getNElem(); i++) {
+            Treball t = treballs.getTreball(i);
+            if (t != null && t.getMaquina() != null && codiMaquina.equalsIgnoreCase(t.getMaquina().getCodi())
+                    && ("en curs".equalsIgnoreCase(t.getEstat()) || "pendent".equalsIgnoreCase(t.getEstat()))) {
+                esperaEstimat += t.getDuradaHores();
+            }
+        }
+
+        double importTotal = calcularImportUsuari(u, m, duradaHores, quantitatMaterial);
 
         Treball nouTreball = new Treball(codiTreball, m, u, material, dataHoraActual, duradaHores, quantitatMaterial);
 
@@ -703,19 +665,26 @@ public class Main {
             return;
         }
 
-        Treball enCurs = treballs.cercarEnCursMaquina(codi);
-        if (enCurs != null) {
-            System.out.println("La màquina ja té un treball en curs (" + enCurs.getCodi() + "). Cal finalitzar-lo abans d'iniciar-ne un altre.");
-            return;
+        for (int i = 0; i < treballs.getNElem(); i++) {
+            Treball t = treballs.getTreball(i);
+            if (t != null && t.getMaquina() != null && codi.equalsIgnoreCase(t.getMaquina().getCodi())
+                    && "en curs".equalsIgnoreCase(t.getEstat())) {
+                System.out.println("La màquina ja té un treball en curs (" + t.getCodi() + "). Cal finalitzar-lo abans d'iniciar-ne un altre.");
+                return;
+            }
         }
 
-        Treball seguent = treballs.cercarSeguentPendentMaquina(codi);
-        if (seguent != null) {
-            seguent.posarEnCurs();
-            System.out.println("Treball iniciat correctament (ara 'en curs'): " + seguent.getCodi());
-        } else {
-            System.out.println("No hi ha cap treball pendent per a la màquina '" + codi + "'.");
+        for (int i = 0; i < treballs.getNElem(); i++) {
+            Treball t = treballs.getTreball(i);
+            if (t != null && t.getMaquina() != null && codi.equalsIgnoreCase(t.getMaquina().getCodi())
+                    && "pendent".equalsIgnoreCase(t.getEstat())) {
+                t.setEstat("en curs");
+                System.out.println("Treball iniciat correctament (ara 'en curs'): " + t.getCodi());
+                return;
+            }
         }
+
+        System.out.println("No hi ha cap treball pendent per a la màquina '" + codi + "'.");
     }
 
     private static void opcio11FinalitzarTreballEnCurs(
@@ -738,19 +707,24 @@ public class Main {
             return;
         }
 
-        Treball enCurs = treballs.cercarEnCursMaquina(codi);
-        if (enCurs != null) {
-            enCurs.acabar();
-            System.out.println("Treball finalitzat correctament (ara 'acabat'): " + enCurs.getCodi());
-        } else {
-            System.out.println("No hi ha cap treball en curs per a la màquina '" + codi + "'.");
+        for (int i = 0; i < treballs.getNElem(); i++) {
+            Treball t = treballs.getTreball(i);
+            if (t != null && t.getMaquina() != null && codi.equalsIgnoreCase(t.getMaquina().getCodi())
+                    && "en curs".equalsIgnoreCase(t.getEstat())) {
+                t.setEstat("acabat");
+                System.out.println("Treball finalitzat correctament (ara 'acabat'): " + t.getCodi());
+                return;
+            }
         }
+
+        System.out.println("No hi ha cap treball en curs per a la màquina '" + codi + "'.");
     }
 
     private static void opcio12TreballsPendentsPerTipus(LlistaTreballs treballs) {
         System.out.println("\n--- Treballs pendents del taller agrupats per tipus de màquina ---");
 
-        String[] tipusMaquines = {"FILAMENT", "RESINA", "LASER"};
+        LocalDateTime ara = LocalDateTime.now();
+        String[] tipusMaquines = {"filament", "resina", "laser"};
         String[] etiquetes = {"Impressores de filament", "Impressores de resina", "Talladores làser"};
 
         for (int tIdx = 0; tIdx < tipusMaquines.length; tIdx++) {
@@ -760,9 +734,20 @@ public class Main {
             for (int i = 0; i < treballs.getNElem(); i++) {
                 Treball t = treballs.getTreball(i);
                 if (t != null && t.getMaquina() != null && "pendent".equalsIgnoreCase(t.getEstat())) {
-                    String tipus = t.getMaquina().getTipus();
-                    if (tipus != null && tipusMaquines[tIdx].equalsIgnoreCase(tipus.trim())) {
-                        int diesSollicitud = treballs.diesEspera(t, dataHoraActual);
+                    Maquina m = t.getMaquina();
+                    boolean coincideTipus = (tIdx == 0 && m instanceof ImpressoraFilament)
+                            || (tIdx == 1 && m instanceof ImpressoraResina)
+                            || (tIdx == 2 && m instanceof TalladoraLaser);
+                    if (coincideTipus) {
+                        long diesSollicitud = 0;
+                        if (t.getDataSolicitud() != null) {
+                            diesSollicitud = ChronoUnit.DAYS.between(
+                                    t.getDataSolicitud().toLocalDate(), ara.toLocalDate());
+                            if (diesSollicitud < 0) {
+                                diesSollicitud = 0;
+                            }
+                        }
+
                         comptador++;
                         System.out.println(comptador + ". " + t.toString() + " | Sol·licitat fa " + diesSollicitud + " dies");
                     }
@@ -806,11 +791,8 @@ public class Main {
                     && "acabat".equalsIgnoreCase(t.getEstat()) && t.getDataFinal() != null
                     && t.getDataFinal().getYear() == any && t.getDataFinal().getMonthValue() == mes) {
 
-                double importTreball = 0.0;
-                if (t.getMaquina() != null) {
-                    double costBase = t.getMaquina().CalculaCost(t.getDuradaHores(), t.getQuantitatMaterial());
-                    importTreball = u.calcularImportFinal(costBase);
-                }
+                double importTreball = calcularImportUsuari(
+                        t.getUsuari(), t.getMaquina(), t.getDuradaHores(), t.getQuantitatMaterial());
 
                 comptador++;
                 totalFactura += importTreball;
@@ -834,12 +816,12 @@ public class Main {
         System.out.print("Introdueix la data de fi (AAAA-MM-DD): ");
         String textFi = teclat.nextLine().trim();
 
-        java.time.LocalDate dataInici;
-        java.time.LocalDate dataFi;
+        LocalDate dataInici;
+        LocalDate dataFi;
         try {
-            dataInici = java.time.LocalDate.parse(textInici);
-            dataFi = java.time.LocalDate.parse(textFi);
-        } catch (java.time.format.DateTimeParseException e) {
+            dataInici = LocalDate.parse(textInici);
+            dataFi = LocalDate.parse(textFi);
+        } catch (DateTimeParseException e) {
             System.out.println("Format de data no vàlid. Usa AAAA-MM-DD (ex. 2026-05-01).");
             return;
         }
@@ -862,13 +844,10 @@ public class Main {
         for (int i = 0; i < treballs.getNElem(); i++) {
             Treball t = treballs.getTreball(i);
             if (t != null && "acabat".equalsIgnoreCase(t.getEstat()) && t.getDataFinal() != null) {
-                java.time.LocalDate diaFinal = t.getDataFinal().toLocalDate();
+                LocalDate diaFinal = t.getDataFinal().toLocalDate();
                 if (!diaFinal.isBefore(dataInici) && !diaFinal.isAfter(dataFi)) {
-                    double importTreball = 0.0;
-                    if (t.getMaquina() != null && t.getUsuari() != null) {
-                        double costBase = t.getMaquina().CalculaCost(t.getDuradaHores(), t.getQuantitatMaterial());
-                        importTreball = t.getUsuari().calcularImportFinal(costBase);
-                    }
+                    double importTreball = calcularImportUsuari(
+                            t.getUsuari(), t.getMaquina(), t.getDuradaHores(), t.getQuantitatMaterial());
 
                     totalGeneral += importTreball;
 
@@ -914,12 +893,12 @@ public class Main {
         System.out.print("Introdueix la data de fi (AAAA-MM-DD): ");
         String textFi = teclat.nextLine().trim();
 
-        java.time.LocalDate dataInici;
-        java.time.LocalDate dataFi;
+        LocalDate dataInici;
+        LocalDate dataFi;
         try {
-            dataInici = java.time.LocalDate.parse(textInici);
-            dataFi = java.time.LocalDate.parse(textFi);
-        } catch (java.time.format.DateTimeParseException e) {
+            dataInici = LocalDate.parse(textInici);
+            dataFi = LocalDate.parse(textFi);
+        } catch (DateTimeParseException e) {
             System.out.println("Format de data no vàlid. Usa AAAA-MM-DD (ex. 2026-05-01).");
             return;
         }
@@ -938,8 +917,9 @@ public class Main {
 
                 for (int i = 0; i < treballs.getNElem(); i++) {
                     Treball t = treballs.getTreball(i);
-                    if (t != null && t.getMaquina() != null && m.getCodi() != null && m.getCodi().equalsIgnoreCase(t.getMaquina().getCodi())) {
-                        java.time.LocalDate dataReferencia = null;
+                    if (t != null && t.getMaquina() != null && m.getCodi() != null
+                            && m.getCodi().equalsIgnoreCase(t.getMaquina().getCodi())) {
+                        LocalDate dataReferencia = null;
                         if (t.getDataFinal() != null) {
                             dataReferencia = t.getDataFinal().toLocalDate();
                         } else if (t.getDataSolicitud() != null) {
@@ -973,7 +953,9 @@ public class Main {
         double maxHores = -1.0;
         for (int uIdx = 0; uIdx < usuaris.getNumUsuaris(); uIdx++) {
             Usuari u = usuaris.getUsuari(uIdx);
-            if (u != null && u.getTipus() != null && tipusBuscat.equalsIgnoreCase(u.getTipus().trim())) {
+            boolean mateixTipus = u != null && coincideixTipusUsuari(u, tipusBuscat);
+
+            if (mateixTipus) {
                 double horesUsuari = 0.0;
                 for (int tIdx = 0; tIdx < treballs.getNElem(); tIdx++) {
                     Treball t = treballs.getTreball(tIdx);
@@ -995,5 +977,25 @@ public class Main {
             System.out.println("L'usuari de tipus '" + tipusBuscat + "' amb més hores d'ús és:");
             System.out.println(millorUsuari.toString() + " | Total hores: " + maxHores + " h");
         }
+    }
+
+    private static int comptarPendentsOEnCursUsuari(LlistaTreballs treballs, String alies) {
+        int comptador = 0;
+        for (int i = 0; i < treballs.getNElem(); i++) {
+            Treball t = treballs.getTreball(i);
+            if (t != null && t.getUsuari() != null && alies.equalsIgnoreCase(t.getUsuari().getAlias())
+                    && ("pendent".equalsIgnoreCase(t.getEstat()) || "en curs".equalsIgnoreCase(t.getEstat()))) {
+                comptador++;
+            }
+        }
+        return comptador;
+    }
+
+    private static double calcularImportUsuari(Usuari u, Maquina m, double hores, double quantitat) {
+        if (m == null) {
+            return 0.0;
+        }
+        double costBase = m.CalculaCost(hores, quantitat);
+        return (u != null) ? u.calcularImportFinal(costBase) : costBase;
     }
 }
