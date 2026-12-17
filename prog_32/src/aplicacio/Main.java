@@ -136,10 +136,15 @@ public class Main {
     }
 
     private static int llegirEnter(String missatge) {
-        System.out.print(missatge);
-        int valor = teclat.nextInt();
-        teclat.nextLine();
-        return valor;
+        while (true) {
+            System.out.print(missatge);
+            String entrada = teclat.nextLine().trim();
+            try {
+                return Integer.parseInt(entrada);
+            } catch (NumberFormatException e) {
+                System.out.println("Has d'introduir un número enter vàlid.");
+            }
+        }
     }
 
     private static double llegirDouble(String missatge) {
